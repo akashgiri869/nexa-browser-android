@@ -1,0 +1,1534 @@
+From a30bcd788bbf64b62dbcfd1894825372146c8fd4 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 17:06:18 +0000
+Subject: [PATCH 7/9] Nexa features (4): Sign in with Nexa and sync; one-time
+ import from Nexa Browser 1.x
+
+- Sign in with Nexa: OAuth 2.0 + PKCE, public client nexa-browser-android, redirect
+  com.nexasoft.nexabrowser:/oauth2redirect (same as 1.x); tokens sealed with the Android Keystore.
+- Sync through search.nexamail.in/api/browser/v1/sync in the 1.x format: bookmarks, history (with
+  original visit times: PlacesHistoryStorage.recordVisitAt), open tabs (other devices' tabs listed in
+  the account screen), settings (search suggestions, tracking protection) and passwords, end-to-end
+  encrypted with the sync passphrase (PBKDF2-HMAC-SHA256 600k + AES-GCM; the server sees only the vault).
+- Settings > Nexa account; every Mozilla 'sign in to sync' entry opens it instead.
+- Update from 1.x: same SharedPreferences file and Keystore alias, so the person stays signed in; a
+  one-time import brings bookmarks, history, saved passwords, open tabs and settings into the new
+  stores, then syncs. Website cookies cannot move from WebView to Gecko; the person is told once.
+---
+ .../storage/sync/PlacesHistoryStorage.kt      |  22 ++
+ .../fenix/app/src/main/AndroidManifest.xml    |   6 +
+ .../mozilla/fenix/AppRequestInterceptor.kt    |  22 ++
+ .../java/org/mozilla/fenix/HomeActivity.kt    |   2 +
+ .../org/mozilla/fenix/nexa/FenixSyncData.kt   | 229 +++++++++++++
+ .../org/mozilla/fenix/nexa/KeystoreBox.kt     |  52 +++
+ .../main/java/org/mozilla/fenix/nexa/Nexa.kt  |  12 +-
+ .../org/mozilla/fenix/nexa/NexaAccount.kt     | 323 ++++++++++++++++++
+ .../mozilla/fenix/nexa/NexaAccountActivity.kt | 174 ++++++++++
+ .../java/org/mozilla/fenix/nexa/NexaImport.kt | 113 ++++++
+ .../java/org/mozilla/fenix/nexa/NexaStore.kt  |  62 ++++
+ .../org/mozilla/fenix/nexa/PasswordTools.kt   | 122 +++++++
+ .../main/java/org/mozilla/fenix/nexa/Pkce.kt  |  19 ++
+ .../java/org/mozilla/fenix/nexa/SyncMerge.kt  | 119 +++++++
+ .../fenix/settings/SettingsFragment.kt        |   6 +
+ .../settings/account/TurnOnSyncFragment.kt    |   6 +
+ .../app/src/main/res/values/nexa_strings.xml  |  37 ++
+ .../app/src/main/res/xml/preferences.xml      |   7 +
+ 18 files changed, 1332 insertions(+), 1 deletion(-)
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt
+ create mode 100644 mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
+
+diff --git a/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt b/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
+index 89b29bdd01..ef8e95f0f5 100644
+--- a/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
++++ b/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
+@@ -77,6 +77,28 @@ open class PlacesHistoryStorage(
+         }
+     }
+ 
++    /**
++     * Nexa: records a visit with its original time and title (Nexa sync, and the one-time import
++     * from Nexa Browser 1.x), instead of "now".
++     */
++    suspend fun recordVisitAt(uri: String, title: String?, atMillis: Long) {
++        if (!canAddUri(uri)) return
++        withContext(writeScope.coroutineContext) {
++            handlePlacesExceptions("recordVisitAt") {
++                places
++                    .writer()
++                    .noteObservation(
++                        VisitObservation(
++                            uri,
++                            title = title?.toWellFormed(),
++                            visitType = mozilla.components.concept.storage.VisitType.LINK.into(),
++                            at = atMillis,
++                        )
++                    )
++            }
++        }
++    }
++
+     override suspend fun recordObservation(uri: String, observation: PageObservation) {
+         if (!canAddUri(uri)) {
+             logger.debug("Not recording observation (canAddUri=false) for: $uri")
+diff --git a/mobile/android/fenix/app/src/main/AndroidManifest.xml b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+index 262e2f16b9..9c023a6223 100644
+--- a/mobile/android/fenix/app/src/main/AndroidManifest.xml
++++ b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+@@ -699,6 +699,12 @@
+             android:excludeFromRecents="true"
+             />
+ 
++        <activity
++            android:name=".nexa.NexaAccountActivity"
++            android:label="@string/nexa_account_title"
++            android:theme="@style/NormalTheme"
++            android:exported="false" />
++
+         <activity android:name=".widget.LensSearchActivity"
+             android:theme="@style/Theme.LensCamera"
+             android:taskAffinity=""
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
+index 2d0d14893e..66fe239b26 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
+@@ -53,6 +53,28 @@ class AppRequestInterceptor(
+             return it
+         }
+ 
++        // Nexa: the "Sign in with Nexa" redirect (com.nexasoft.nexabrowser:/oauth2redirect?code=...) finishes
++        // sign-in here, closes the sign-in tab and opens the Nexa account screen.
++        val nexaAccount = org.mozilla.fenix.nexa.Nexa.account(context)
++        if (nexaAccount.isRedirect(uri)) {
++            val store = context.components.core.store
++            store.state.tabs.firstOrNull { it.engineState.engineSession === engineSession }?.let {
++                context.components.useCases.tabsUseCases.removeTab(it.id)
++            }
++            nexaAccount.handleRedirect(uri) { err ->
++                android.widget.Toast.makeText(
++                    context,
++                    err ?: context.getString(R.string.nexa_account_signed_in_toast),
++                    android.widget.Toast.LENGTH_LONG,
++                ).show()
++                context.startActivity(
++                    android.content.Intent(context, org.mozilla.fenix.nexa.NexaAccountActivity::class.java)
++                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
++                )
++            }
++            return RequestInterceptor.InterceptionResponse.Deny
++        }
++
+         if (interceptAboutHomeRequest(uri)) {
+             // Let the original request proceed.
+             return null
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
+index 7da500bd7b..9da31d94c9 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
+@@ -858,6 +858,8 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
+     @CallSuper
+     override fun onResume() {
+         super.onResume()
++        // Nexa: sync when the browser comes back and the last sync is over 5 minutes old.
++        org.mozilla.fenix.nexa.Nexa.account(this).syncIfStale()
+ 
+         // Diagnostic breadcrumb for "Display already aquired" crash:
+         // https://github.com/mozilla-mobile/android-components/issues/7960
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt
+new file mode 100644
+index 0000000000..b4aa9022f1
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt
+@@ -0,0 +1,229 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++import kotlinx.coroutines.runBlocking
++import mozilla.appservices.places.BookmarkRoot
++import mozilla.components.concept.storage.BookmarkInfo
++import mozilla.components.concept.storage.BookmarkNode
++import mozilla.components.concept.storage.BookmarkNodeType
++import mozilla.components.concept.storage.LoginEntry
++import mozilla.components.concept.storage.VisitType
++import org.json.JSONArray
++import org.json.JSONObject
++import org.mozilla.fenix.R
++import org.mozilla.fenix.ext.components
++import org.mozilla.fenix.ext.getPreferenceKey
++import java.security.MessageDigest
++
++/**
++ * The bridge between Nexa sync documents (the Nexa Browser 1.1 format, see [SyncMerge]) and this browser's
++ * own stores: bookmarks and history in Places, saved logins, open tabs and a few settings. Runs on the
++ * sync worker thread (the storage calls are blocking here).
++ */
++class FenixSyncData(private val context: Context, private val store: NexaStore) {
++    private val core get() = context.components.core
++
++    // ------------------------------------------------------------------ bookmarks (flat list of URLs)
++
++    private fun placesBookmarks(): List<BookmarkNode> = runBlocking {
++        val root = core.bookmarksStorage.getTree(BookmarkRoot.Root.id, recursive = true).getOrNull()
++        val out = mutableListOf<BookmarkNode>()
++        fun walk(n: BookmarkNode) {
++            if (n.type == BookmarkNodeType.ITEM && !n.url.isNullOrBlank()) out.add(n)
++            n.children?.forEach { walk(it) }
++        }
++        root?.let { walk(it) }
++        out
++    }
++
++    /** This phone's bookmarks as a sync document: last agreed copy + what changed in Places since. */
++    fun bookmarksDoc(now: Long): JSONObject {
++        val mirror = store.bookmarksDoc().optJSONArray("items") ?: JSONArray()
++        val places = placesBookmarks().associateBy { it.url!! }
++        val byUrl = LinkedHashMap<String, JSONObject>()
++        for (i in 0 until mirror.length()) mirror.optJSONObject(i)?.let { byUrl[it.optString("url")] = it }
++        for ((url, node) in places) {
++            val cur = byUrl[url]
++            if (cur == null || cur.optBoolean("deleted")) {
++                byUrl[url] = JSONObject().put("id", idFor(url)).put("url", url).put("title", node.title.orEmpty())
++                    .put("time", node.dateAdded).put("updatedAt", maxOf(node.lastModified, cur?.optLong("updatedAt") ?: 0) + 1).put("deleted", false)
++            } else if (cur.optString("title") != node.title.orEmpty() && node.lastModified > cur.optLong("updatedAt")) {
++                cur.put("title", node.title.orEmpty()).put("updatedAt", node.lastModified)
++            }
++        }
++        for ((url, o) in byUrl) {
++            if (!o.optBoolean("deleted") && url !in places) o.put("deleted", true).put("updatedAt", now)
++        }
++        return JSONObject().put("items", JSONArray().apply { byUrl.values.forEach { put(it) } })
++    }
++
++    /** Makes Places match the merged document; new bookmarks go to "Mobile bookmarks". */
++    fun applyBookmarks(merged: JSONObject) = runBlocking {
++        val places = placesBookmarks().groupBy { it.url!! }
++        val items = merged.optJSONArray("items") ?: JSONArray()
++        for (i in 0 until items.length()) {
++            val o = items.optJSONObject(i) ?: continue
++            val url = o.optString("url").takeIf { it.isNotBlank() } ?: continue
++            val nodes = places[url].orEmpty()
++            if (o.optBoolean("deleted")) {
++                nodes.filter { it.lastModified <= o.optLong("updatedAt") }.forEach { core.bookmarksStorage.deleteNode(it.guid) }
++            } else if (nodes.isEmpty()) {
++                core.bookmarksStorage.addItem(BookmarkRoot.Mobile.id, url, o.optString("title").ifBlank { url }, null)
++            } else {
++                val n = nodes.first()
++                val title = o.optString("title")
++                if (title.isNotBlank() && title != n.title && o.optLong("updatedAt") > n.lastModified) {
++                    core.bookmarksStorage.updateNode(n.guid, BookmarkInfo(n.parentGuid, n.position, title, url))
++                }
++            }
++        }
++        store.setDoc("bookmarks2", merged)
++    }
++
++    // ------------------------------------------------------------------ history (latest visit per URL)
++
++    fun historyDoc(): JSONObject {
++        val mirror = store.historyDoc()
++        val since = System.currentTimeMillis() - HISTORY_WINDOW_MS
++        val visits = runBlocking {
++            core.historyStorage.getDetailedVisits(
++                since,
++                excludeTypes = listOf(VisitType.REDIRECT_PERMANENT, VisitType.REDIRECT_TEMPORARY, VisitType.EMBED),
++            )
++        }
++        val latest = HashMap<String, Pair<Long, String?>>()
++        for (v in visits) {
++            val cur = latest[v.url]
++            if (cur == null || v.visitTime > cur.first) latest[v.url] = v.visitTime to v.title
++        }
++        // Pages deleted here since the last sync are left out, so this phone does not send them again.
++        val mirrorItems = mirror.optJSONArray("items") ?: JSONArray()
++        val goneHere = HashSet<String>()
++        for (i in 0 until mirrorItems.length()) {
++            val o = mirrorItems.optJSONObject(i) ?: continue
++            if (o.optLong("time") >= since && o.optString("url") !in latest) goneHere.add(o.optString("url"))
++        }
++        store.setString(HISTORY_GONE_KEY, JSONArray(goneHere.toList()).toString())
++        val items = JSONArray()
++        latest.entries.sortedByDescending { it.value.first }.take(SyncMerge.HISTORY_MAX).forEach { (url, v) ->
++            items.put(JSONObject().put("url", url).put("title", v.second ?: url).put("time", v.first))
++        }
++        return JSONObject().put("items", items).put("cleared", mirror.optJSONArray("cleared") ?: JSONArray())
++    }
++
++    fun applyHistory(merged: JSONObject) = runBlocking {
++        val before = store.historyDoc()
++        val known = HashSet<String>()
++        before.optJSONArray("items")?.let { a -> for (i in 0 until a.length()) a.optJSONObject(i)?.let { known.add(it.optString("url") + "|" + it.optLong("time")) } }
++        val gone = try { JSONArray(store.string(HISTORY_GONE_KEY) ?: "[]") } catch (_: Exception) { JSONArray() }
++        val goneSet = (0 until gone.length()).map { gone.optString(it) }.toSet()
++        val oldCleared = before.optJSONArray("cleared")?.toString()
++        merged.optJSONArray("cleared")?.let { r ->
++            if (r.toString() != oldCleared) {
++                for (i in 0 until r.length()) r.optJSONArray(i)?.let { core.historyStorage.deleteVisitsBetween(it.optLong(0), it.optLong(1)) }
++            }
++        }
++        val items = merged.optJSONArray("items") ?: JSONArray()
++        for (i in 0 until items.length()) {
++            val o = items.optJSONObject(i) ?: continue
++            val url = o.optString("url")
++            if (url.isBlank() || url in goneSet || (url + "|" + o.optLong("time")) in known) continue
++            core.historyStorage.recordVisitAt(url, o.optString("title").ifBlank { null }, o.optLong("time"))
++        }
++        store.setDoc("history2", merged)
++    }
++
++    // ------------------------------------------------------------------ tabs and settings
++
++    fun openTabs(): List<Pair<String, String>> =
++        core.store.state.tabs.filter { !it.content.private }.map { it.content.url to it.content.title }
++
++    fun settingsDoc(): JSONObject {
++        val doc = store.settingsDoc()
++        val values = doc.optJSONObject("values") ?: JSONObject()
++        val s = context.components.settings
++        fun local(key: String, v: Boolean) {
++            val cur = values.optJSONObject(key)
++            if (cur == null || cur.opt("v") != v) values.put(key, JSONObject().put("v", v).put("updatedAt", System.currentTimeMillis()))
++        }
++        local("suggestions", s.shouldShowSearchSuggestions)
++        local("blockTrackers", s.shouldUseTrackingProtection)
++        return doc.put("values", values)
++    }
++
++    fun applySettings(merged: JSONObject) {
++        val v = merged.optJSONObject("values")
++        val s = context.components.settings
++        (v?.optJSONObject("suggestions")?.opt("v") as? Boolean)?.let {
++            s.preferences.edit().putBoolean(context.getPreferenceKey(R.string.pref_key_show_search_suggestions), it).apply()
++        }
++        (v?.optJSONObject("blockTrackers")?.opt("v") as? Boolean)?.let { s.shouldUseTrackingProtection = it }
++        store.setDoc("settings", merged)
++    }
++
++    // ------------------------------------------------------------------ passwords (the saved logins)
++
++    private fun idMap(): JSONObject = store.doc(PW_IDS_KEY) { JSONObject() }
++
++    fun passwords(now: Long): List<SavedPassword> {
++        val ids = idMap()
++        val byGuid = HashMap<String, String>()
++        ids.keys().forEach { id -> byGuid[ids.optString(id)] = id }
++        val logins = runBlocking { core.passwordsStorage.list() }
++        val out = logins.map { l ->
++            val id = byGuid[l.guid] ?: l.guid.also { ids.put(it, it) }
++            SavedPassword(id, l.origin, l.username, l.password, maxOf(l.timePasswordChanged, l.timeCreated))
++        }.toMutableList()
++        // Logins deleted here since the last sync become tombstones, so the deletion reaches the other phones.
++        val seen = store.doc(PW_SEEN_KEY) { JSONObject() }
++        val present = out.map { it.id }.toSet()
++        seen.keys().forEach { id ->
++            if (id !in present) out.add(SavedPassword(id, seen.optString(id), "", "", now, deleted = true))
++        }
++        store.setDoc(PW_IDS_KEY, ids)
++        return out
++    }
++
++    fun applyPasswords(list: List<SavedPassword>) = runBlocking {
++        val ids = idMap()
++        val logins = core.passwordsStorage.list().associateBy { it.guid }
++        val seen = JSONObject()
++        for (p in list) {
++            val guid = ids.optString(p.id).ifEmpty { null }
++            val login = guid?.let { logins[it] }
++            if (p.deleted) {
++                if (login != null) core.passwordsStorage.delete(login.guid)
++                ids.remove(p.id)
++                continue
++            }
++            val entry = LoginEntry(origin = p.origin, formActionOrigin = p.origin, username = p.username, password = p.password)
++            val saved = when {
++                login == null -> try { core.passwordsStorage.add(entry) } catch (_: Exception) { null }
++                (login.password != p.password || login.username != p.username) && p.updatedAt > login.timePasswordChanged ->
++                    try { core.passwordsStorage.update(login.guid, entry) } catch (_: Exception) { login }
++                else -> login
++            }
++            if (saved != null) {
++                ids.put(p.id, saved.guid)
++                seen.put(p.id, p.origin)
++            }
++        }
++        store.setDoc(PW_IDS_KEY, ids)
++        store.setDoc(PW_SEEN_KEY, seen)
++    }
++
++    companion object {
++        private const val HISTORY_WINDOW_MS = 90L * 24 * 60 * 60 * 1000
++        private const val HISTORY_GONE_KEY = "nexa2_history_gone"
++        private const val PW_IDS_KEY = "nexa2_password_ids"
++        private const val PW_SEEN_KEY = "nexa2_password_seen"
++
++        /** Same bookmark id as Nexa Browser 1.1 (first 8 bytes of SHA-256 of the URL). */
++        fun idFor(url: String): String =
++            MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).take(8).joinToString("") { String.format("%02x", it) }
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt
+new file mode 100644
+index 0000000000..9fa39590f8
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt
+@@ -0,0 +1,52 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.security.keystore.KeyGenParameterSpec
++import android.security.keystore.KeyProperties
++import android.util.Base64
++import java.security.KeyStore
++import javax.crypto.Cipher
++import javax.crypto.KeyGenerator
++import javax.crypto.SecretKey
++import javax.crypto.spec.GCMParameterSpec
++
++/** Android Keystore AES-GCM box for small secrets (key alias shared with Nexa Browser 1.1). */
++object KeystoreBox {
++    private const val ALIAS = "nexa_browser_data_v1"
++
++    private fun key(): SecretKey {
++        val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
++        (ks.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.let { return it.secretKey }
++        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
++        gen.init(
++            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
++                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
++                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
++                .setKeySize(256)
++                .build(),
++        )
++        return gen.generateKey()
++    }
++
++    fun encrypt(plain: ByteArray): String {
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.ENCRYPT_MODE, key())
++        val out = c.doFinal(plain)
++        return Base64.encodeToString(c.iv, Base64.NO_WRAP) + ":" + Base64.encodeToString(out, Base64.NO_WRAP)
++    }
++
++    fun decrypt(sealed: String): ByteArray? = try {
++        val (iv, data) = sealed.split(':', limit = 2)
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, Base64.decode(iv, Base64.NO_WRAP)))
++        c.doFinal(Base64.decode(data, Base64.NO_WRAP))
++    } catch (_: Exception) {
++        null
++    }
++
++    fun encryptString(s: String) = encrypt(s.toByteArray())
++    fun decryptString(s: String?): String? = s?.let { decrypt(it)?.let { b -> String(b) } }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
+index e040525e9f..b982b15f97 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
+@@ -9,10 +9,20 @@ import android.content.Context
+ /** Nexa services in this browser; started once in the main process by FenixApplication. */
+ object Nexa {
+     @Volatile private var started = false
++    @Volatile private var accountInstance: NexaAccount? = null
+ 
+     fun init(context: Context) {
+         if (started) return
+         started = true
+-        NexaSafety.init(context.applicationContext)
++        val app = context.applicationContext
++        NexaSafety.init(app)
++        // first the one-time import from Nexa Browser 1.x, then sync (so imported data is merged, not overwritten)
++        NexaImport.runOnce(app) { account(app).syncIfStale() }
+     }
++
++    /** The Nexa account (sign-in and sync); one per process. */
++    fun account(context: Context): NexaAccount =
++        accountInstance ?: synchronized(this) {
++            accountInstance ?: NexaAccount(context.applicationContext).also { accountInstance = it }
++        }
+ }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt
+new file mode 100644
+index 0000000000..a29a4519a7
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt
+@@ -0,0 +1,323 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++import android.net.Uri
++import android.os.Build
++import android.os.Handler
++import android.os.Looper
++import org.json.JSONArray
++import org.json.JSONObject
++import java.net.URLEncoder
++import java.util.concurrent.Executors
++import javax.crypto.SecretKey
++import javax.crypto.spec.SecretKeySpec
++
++/**
++ * "Sign in with Nexa" (OAuth 2.0 authorization code with PKCE, public client nexa-browser-android, the same
++ * client and redirect as Nexa Browser 1.1) and sync of bookmarks, history, open tabs, settings and passwords
++ * through search.nexamail.in/api/browser/v1/sync, in the 1.1 format. Passwords are encrypted on the phone
++ * with the person's sync passphrase (PBKDF2 + AES-GCM, [VaultCrypto]); the server only sees the sealed vault.
++ */
++class NexaAccount(context: Context) {
++    companion object {
++        const val CLIENT_ID = "nexa-browser-android"
++        const val REDIRECT = "com.nexasoft.nexabrowser:/oauth2redirect"
++        val COLLECTIONS = listOf("bookmarks", "history", "tabs", "settings", "passwords")
++        private const val SYNC_DELAY_MS = 30_000L
++        private const val STALE_MS = 5 * 60_000L
++        private const val SIGN_IN_MAX_AGE_MS = 15 * 60_000L
++    }
++
++    private val app = context.applicationContext
++    val store = NexaStore(app)
++    private val data by lazy { FenixSyncData(app, store) }
++    private val worker = Executors.newSingleThreadExecutor()
++    private val main = Handler(Looper.getMainLooper())
++    private var pending: Runnable? = null
++    var onStatus: ((String) -> Unit)? = null
++    @Volatile var syncing = false
++        private set
++
++    val signedIn: Boolean get() = store.secret("access") != null
++    val accountName: String? get() = store.string("account_name")
++    val accountEmail: String? get() = store.string("account_email")
++
++    // ------------------------------------------------------------------ sign-in
++
++    /** The authorize URL to open in a tab; the redirect comes back through [handleRedirect]. */
++    fun startSignIn(): String {
++        val verifier = Pkce.random()
++        val state = Pkce.random(24)
++        store.setString("oauth_verifier", verifier)
++        store.setString("oauth_state", state)
++        store.setString("oauth_started", System.currentTimeMillis().toString())
++        val q = listOf(
++            "client_id" to CLIENT_ID, "redirect_uri" to REDIRECT, "response_type" to "code",
++            "scope" to "openid profile email offline_access", "state" to state,
++            "code_challenge" to Pkce.challenge(verifier), "code_challenge_method" to "S256",
++        ).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
++        return "${NexaApi.BASE}/oauth/authorize?$q"
++    }
++
++    fun isRedirect(url: String?): Boolean = url != null && url.startsWith(REDIRECT)
++
++    /** Finishes sign-in; done(null) on success, done(message) on failure (main thread). */
++    fun handleRedirect(url: String, done: (String?) -> Unit) {
++        val uri = Uri.parse(url)
++        val state = store.string("oauth_state")
++        val verifier = store.string("oauth_verifier")
++        val started = store.string("oauth_started")?.toLongOrNull() ?: 0
++        store.setString("oauth_state", null)
++        store.setString("oauth_verifier", null)
++        if (state == null || verifier == null || uri.getQueryParameter("state") != state ||
++            System.currentTimeMillis() - started > SIGN_IN_MAX_AGE_MS
++        ) {
++            return done("This sign-in was not started here or has expired. Try again.")
++        }
++        uri.getQueryParameter("error")?.let {
++            return done(if (it == "access_denied") "Sign-in was cancelled." else "Sign-in failed ($it).")
++        }
++        val code = uri.getQueryParameter("code") ?: return done("Sign-in failed (no code).")
++        worker.execute {
++            val r = NexaApi.request(
++                "POST", "${NexaApi.BASE}/oauth/token",
++                form("grant_type" to "authorization_code", "code" to code, "redirect_uri" to REDIRECT, "client_id" to CLIENT_ID, "code_verifier" to verifier),
++                "application/x-www-form-urlencoded",
++            )
++            val j = r.json()
++            val access = j?.optString("access_token").orEmpty()
++            if (!r.ok || access.isEmpty()) {
++                main.post { done("Sign-in failed (${j?.optString("error_description")?.ifEmpty { null } ?: "server ${r.code}"}).") }
++                return@execute
++            }
++            saveTokens(access, j?.optString("refresh_token")?.ifEmpty { null })
++            val me = NexaApi.request("GET", "${NexaApi.BASE}/oauth/userinfo", bearer = access).json()
++            store.setString("account_name", me?.optString("name")?.ifEmpty { null } ?: me?.optString("preferred_username"))
++            store.setString("account_email", me?.optString("email")?.ifEmpty { null })
++            store.resetSyncRevs()
++            main.post { done(null) }
++            syncNow()
++        }
++    }
++
++    private fun saveTokens(access: String, refresh: String?) {
++        store.setSecret("access", KeystoreBox.encryptString(access))
++        if (refresh != null) store.setSecret("refresh", KeystoreBox.encryptString(refresh))
++    }
++
++    private fun accessToken(): String? = KeystoreBox.decryptString(store.secret("access"))
++
++    /** A new access token from the refresh token (rotated on every use); false when sign-in is needed again. */
++    private fun refresh(): Boolean {
++        val rt = KeystoreBox.decryptString(store.secret("refresh")) ?: return false
++        val r = NexaApi.request(
++            "POST", "${NexaApi.BASE}/oauth/token",
++            form("grant_type" to "refresh_token", "refresh_token" to rt, "client_id" to CLIENT_ID),
++            "application/x-www-form-urlencoded",
++        )
++        val j = r.json()
++        val access = j?.optString("access_token").orEmpty()
++        if (!r.ok || access.isEmpty()) return false
++        saveTokens(access, j?.optString("refresh_token")?.ifEmpty { null })
++        return true
++    }
++
++    /** Signs out on this phone; with [deleteServerData], everything synced is deleted from the server first. */
++    fun signOut(deleteServerData: Boolean, done: (String?) -> Unit) {
++        worker.execute {
++            var err: String? = null
++            if (deleteServerData) {
++                val r = authed("DELETE", "${NexaApi.BASE}/api/browser/v1/sync")
++                if (!r.ok) err = "Could not delete the synced data (server ${r.code}). You are still signed in."
++            }
++            if (err == null) {
++                accessToken()?.let { revoke(it) }
++                KeystoreBox.decryptString(store.secret("refresh"))?.let { revoke(it) }
++                for (k in listOf("access", "refresh", "vault_key")) store.setSecret(k, null)
++                store.setString("account_name", null)
++                store.setString("account_email", null)
++                store.resetSyncRevs()
++                store.lastSync = 0
++            }
++            main.post { done(err) }
++        }
++    }
++
++    private fun revoke(token: String) {
++        NexaApi.request("POST", "${NexaApi.BASE}/oauth/revoke", form("token" to token), "application/x-www-form-urlencoded")
++    }
++
++    private fun authed(method: String, url: String, body: String? = null): NexaApi.Reply {
++        var r = NexaApi.request(method, url, body, bearer = accessToken() ?: return NexaApi.Reply(401, ""))
++        if (r.code == 401 && refresh()) r = NexaApi.request(method, url, body, bearer = accessToken())
++        if (r.code == 401) {
++            store.setSecret("access", null)
++            store.lastSyncError = "Signed out by the server. Sign in again to sync."
++        }
++        return r
++    }
++
++    // ------------------------------------------------------------------ passphrase for passwords
++
++    fun hasVaultKey(): Boolean = store.secret("vault_key") != null
++
++    private fun vaultKey(): Pair<SecretKey, ByteArray>? {
++        val raw = KeystoreBox.decrypt(store.secret("vault_key") ?: return null) ?: return null
++        if (raw.size != 48) return null
++        return Pair(SecretKeySpec(raw.copyOfRange(0, 32), "AES"), raw.copyOfRange(32, 48))
++    }
++
++    /** Sets the passphrase for password sync (it must open the vault another phone made, when there is one). */
++    fun setPassphrase(passphrase: CharArray, done: (String?) -> Unit) {
++        worker.execute {
++            val r = authed("GET", "${NexaApi.BASE}/api/browser/v1/sync/passwords")
++            if (!r.ok) {
++                main.post { done("Could not reach sync (server ${r.code}).") }
++                return@execute
++            }
++            val vault = r.json()?.optJSONObject("data")
++            try {
++                val salt = vault?.let { VaultCrypto.saltOf(it) } ?: VaultCrypto.newSalt()
++                val key = VaultCrypto.deriveKey(passphrase, salt, vault?.let { VaultCrypto.iterationsOf(it) } ?: VaultCrypto.ITERATIONS)
++                if (vault != null) VaultCrypto.open(vault, key) // throws when wrong
++                store.setSecret("vault_key", KeystoreBox.encrypt(key.encoded + salt))
++                store.setSyncEnabled("passwords", true)
++                main.post { done(null) }
++                syncNow()
++            } catch (_: Exception) {
++                main.post { done("That passphrase does not open the passwords saved by your other phone.") }
++            } finally {
++                passphrase.fill(' ')
++            }
++        }
++    }
++
++    fun forgetPassphrase() {
++        store.setSecret("vault_key", null)
++        store.setSyncEnabled("passwords", false)
++    }
++
++    // ------------------------------------------------------------------ sync
++
++    /** Sync soon (30 s after the last call), so a burst of changes is sent once. */
++    fun scheduleSync() {
++        if (!signedIn) return
++        pending?.let { main.removeCallbacks(it) }
++        pending = Runnable { syncNow() }.also { main.postDelayed(it, SYNC_DELAY_MS) }
++    }
++
++    fun syncIfStale() {
++        if (signedIn && System.currentTimeMillis() - store.lastSync > STALE_MS) syncNow()
++    }
++
++    fun syncNow(done: ((String?) -> Unit)? = null) {
++        if (!signedIn) {
++            done?.invoke("Not signed in.")
++            return
++        }
++        val tabs = data.openTabs()
++        worker.execute {
++            syncing = true
++            status("Syncing…")
++            var err: String? = null
++            for (c in COLLECTIONS) {
++                if (!store.syncEnabled(c)) continue
++                if (c == "passwords" && vaultKey() == null) continue
++                val e = try {
++                    syncOne(c, tabs)
++                } catch (ex: Exception) {
++                    ex.message ?: "error"
++                }
++                if (e != null && err == null) err = "$c: $e"
++                if (!signedIn) break
++            }
++            store.lastSyncError = err
++            if (err == null) store.lastSync = System.currentTimeMillis()
++            syncing = false
++            status(if (err == null) "Synced" else "Sync problem: $err")
++            main.post { done?.invoke(err) }
++        }
++    }
++
++    /** Other devices' open tabs: (device name, [(url, title)]). */
++    fun remoteTabs(): List<Pair<String, List<Pair<String, String>>>> {
++        val d = store.remoteTabsDoc?.optJSONObject("devices") ?: return emptyList()
++        return d.keys().asSequence().mapNotNull { k ->
++            val dev = d.optJSONObject(k) ?: return@mapNotNull null
++            val arr = dev.optJSONArray("tabs") ?: JSONArray()
++            dev.optString("name") to (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { it.optString("url") to it.optString("title") }
++        }.toList()
++    }
++
++    private fun status(s: String) = main.post { onStatus?.invoke(s) }
++
++    @Suppress("CyclomaticComplexMethod", "ReturnCount")
++    private fun syncOne(c: String, tabs: List<Pair<String, String>>): String? {
++        repeat(3) {
++            val g = authed("GET", "${NexaApi.BASE}/api/browser/v1/sync/$c")
++            if (!g.ok) return "server ${g.code}"
++            val gj = g.json() ?: return "bad reply"
++            val rev = gj.optInt("rev")
++            val server = gj.optJSONObject("data")
++            val now = System.currentTimeMillis()
++            val merged: JSONObject = when (c) {
++                "bookmarks" -> SyncMerge.mergeBookmarks(data.bookmarksDoc(now), server, now)
++                "history" -> SyncMerge.mergeHistory(data.historyDoc(), server)
++                "settings" -> SyncMerge.mergeSettings(data.settingsDoc(), server)
++                "tabs" -> {
++                    val arr = JSONArray()
++                    tabs.filter { it.first.startsWith("http://") || it.first.startsWith("https://") }.take(100)
++                        .forEach { arr.put(JSONObject().put("url", it.first).put("title", it.second)) }
++                    val mine = JSONObject().put("name", "${Build.MANUFACTURER} ${Build.MODEL}".trim()).put("updatedAt", now).put("tabs", arr)
++                    SyncMerge.mergeTabs(server, store.deviceId, mine, now)
++                }
++                "passwords" -> {
++                    val (key, salt) = vaultKey() ?: return null
++                    val remote = server?.let {
++                        try {
++                            VaultCrypto.open(it, key)
++                        } catch (_: Exception) {
++                            forgetPassphrase()
++                            return "the sync passphrase was changed on another phone; enter it again"
++                        }
++                    } ?: emptyList()
++                    val list = SyncMerge.mergePasswords(data.passwords(now), remote, now)
++                    data.applyPasswords(list)
++                    VaultCrypto.seal(list, key, salt)
++                }
++                else -> return null
++            }
++            when (c) {
++                "bookmarks" -> data.applyBookmarks(merged)
++                "history" -> data.applyHistory(merged)
++                "settings" -> data.applySettings(merged)
++                "tabs" -> store.remoteTabsDoc = JSONObject().put(
++                    "devices",
++                    JSONObject().apply {
++                        val d = merged.optJSONObject("devices")
++                        d?.keys()?.forEach { k -> if (k != store.deviceId) put(k, d.get(k)) }
++                    },
++                )
++            }
++            val same = c != "passwords" && c != "tabs" && server != null && server.toString() == merged.toString()
++            if (same) {
++                store.setSyncRev(c, rev)
++                return null
++            }
++            val p = authed("PUT", "${NexaApi.BASE}/api/browser/v1/sync/$c", JSONObject().put("baseRev", rev).put("data", merged).toString())
++            if (p.ok) {
++                store.setSyncRev(c, p.json()?.optInt("rev") ?: (rev + 1))
++                return null
++            }
++            if (p.code != 409) return p.json()?.optString("error")?.ifEmpty { null } ?: "server ${p.code}"
++            // someone else wrote meanwhile: merge again with their copy
++        }
++        return "too many changes at once; will try again"
++    }
++
++    private fun form(vararg kv: Pair<String, String>) = kv.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
+new file mode 100644
+index 0000000000..fd9753ab4f
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
+@@ -0,0 +1,174 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Intent
++import android.net.Uri
++import android.os.Bundle
++import android.text.InputType
++import android.text.format.DateUtils
++import android.util.TypedValue
++import android.view.ViewGroup
++import android.widget.Button
++import android.widget.EditText
++import android.widget.LinearLayout
++import android.widget.ScrollView
++import android.widget.TextView
++import android.widget.Toast
++import androidx.appcompat.app.AlertDialog
++import androidx.appcompat.app.AppCompatActivity
++import androidx.appcompat.widget.SwitchCompat
++import org.mozilla.fenix.R
++
++/** "Nexa account" in Settings: Sign in with Nexa, sync, password passphrase, other devices' tabs, sign out. */
++class NexaAccountActivity : AppCompatActivity() {
++    private val account get() = Nexa.account(this)
++    private lateinit var root: LinearLayout
++
++    override fun onCreate(savedInstanceState: Bundle?) {
++        super.onCreate(savedInstanceState)
++        title = getString(R.string.nexa_account_title)
++        root = LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL
++            val p = dp(20)
++            setPadding(p, p, p, p)
++        }
++        setContentView(ScrollView(this).apply { addView(root) })
++        account.onStatus = { render() }
++    }
++
++    override fun onResume() {
++        super.onResume()
++        render()
++    }
++
++    override fun onDestroy() {
++        account.onStatus = null
++        super.onDestroy()
++    }
++
++    private fun dp(v: Int) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), resources.displayMetrics).toInt()
++
++    private fun text(s: String, sizeSp: Float = 16f) = TextView(this).apply {
++        text = s
++        setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
++        setPadding(0, dp(8), 0, dp(8))
++    }
++
++    private fun button(label: Int, onClick: () -> Unit) = Button(this).apply {
++        setText(label)
++        isAllCaps = false
++        setOnClickListener { onClick() }
++        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
++    }
++
++    private fun render() {
++        root.removeAllViews()
++        val a = account
++        root.addView(text(getString(R.string.nexa_account_title), 22f))
++        if (!a.signedIn) {
++            root.addView(text(getString(R.string.nexa_account_not_signed_in)))
++            root.addView(text(getString(R.string.nexa_account_summary)))
++            root.addView(button(R.string.nexa_account_sign_in) { signIn() })
++            return
++        }
++        root.addView(text(getString(R.string.nexa_account_signed_in_as, a.accountEmail ?: a.accountName ?: "")))
++        val last = a.store.lastSync
++        root.addView(
++            text(
++                when {
++                    a.syncing -> "…"
++                    last == 0L -> getString(R.string.nexa_account_never_synced)
++                    else -> getString(R.string.nexa_account_last_sync, DateUtils.getRelativeTimeSpanString(last))
++                },
++                14f,
++            ),
++        )
++        a.store.lastSyncError?.let { root.addView(text(getString(R.string.nexa_account_sync_problem, it), 14f)) }
++        root.addView(button(R.string.nexa_account_sync_now) { a.syncNow { render() } })
++        listOf(
++            "bookmarks" to R.string.nexa_account_sync_bookmarks,
++            "history" to R.string.nexa_account_sync_history,
++            "tabs" to R.string.nexa_account_sync_tabs,
++            "settings" to R.string.nexa_account_sync_settings,
++        ).forEach { (c, label) ->
++            root.addView(
++                SwitchCompat(this).apply {
++                    setText(label)
++                    isChecked = a.store.syncEnabled(c)
++                    setPadding(0, dp(8), 0, dp(8))
++                    setOnCheckedChangeListener { _, on -> a.store.setSyncEnabled(c, on) }
++                },
++            )
++        }
++        root.addView(text(getString(R.string.nexa_account_passwords), 18f))
++        root.addView(text(getString(R.string.nexa_account_passwords_explain), 14f))
++        if (a.hasVaultKey()) {
++            root.addView(button(R.string.nexa_account_stop_passwords) { a.forgetPassphrase(); render() })
++        } else {
++            root.addView(button(R.string.nexa_account_set_passphrase) { askPassphrase() })
++        }
++        root.addView(text(getString(R.string.nexa_account_remote_tabs), 18f))
++        val remote = a.remoteTabs().filter { it.second.isNotEmpty() }
++        if (remote.isEmpty()) root.addView(text(getString(R.string.nexa_account_no_remote_tabs), 14f))
++        remote.forEach { (device, tabs) ->
++            root.addView(text(device, 15f))
++            tabs.take(MAX_REMOTE_TABS).forEach { (url, title) ->
++                root.addView(
++                    text("  " + title.ifBlank { url }, 14f).apply {
++                        setOnClickListener { open(url) }
++                    },
++                )
++            }
++        }
++        root.addView(button(R.string.nexa_account_sign_out) { a.signOut(false) { render() } })
++        root.addView(
++            button(R.string.nexa_account_sign_out_delete) {
++                AlertDialog.Builder(this)
++                    .setMessage(R.string.nexa_account_sign_out_delete_confirm)
++                    .setPositiveButton(R.string.nexa_ok) { _, _ -> a.signOut(true) { err -> err?.let { toast(it) }; render() } }
++                    .setNegativeButton(R.string.nexa_cancel, null)
++                    .show()
++            },
++        )
++    }
++
++    private fun askPassphrase() {
++        val input = EditText(this).apply {
++            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
++            setHint(R.string.nexa_account_passphrase_hint)
++        }
++        AlertDialog.Builder(this)
++            .setTitle(R.string.nexa_account_set_passphrase)
++            .setView(input)
++            .setPositiveButton(R.string.nexa_ok) { _, _ ->
++                val chars = CharArray(input.text.length).also { input.text.getChars(0, input.text.length, it, 0) }
++                input.text.clear()
++                if (chars.size < MIN_PASSPHRASE) {
++                    chars.fill(' ')
++                    toast(getString(R.string.nexa_account_passphrase_short))
++                } else {
++                    account.setPassphrase(chars) { err -> err?.let { toast(it) }; render() }
++                }
++            }
++            .setNegativeButton(R.string.nexa_cancel, null)
++            .show()
++    }
++
++    private fun signIn() = open(account.startSignIn())
++
++    /** Opens [url] in a tab of this browser. */
++    private fun open(url: String) {
++        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(packageName))
++        finish()
++    }
++
++    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
++
++    companion object {
++        private const val MAX_REMOTE_TABS = 30
++        private const val MIN_PASSPHRASE = 8
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+new file mode 100644
+index 0000000000..fc5468f90d
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+@@ -0,0 +1,113 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import android.widget.Toast
++import kotlinx.coroutines.runBlocking
++import mozilla.appservices.places.BookmarkRoot
++import org.json.JSONArray
++import org.json.JSONObject
++import org.mozilla.fenix.R
++import org.mozilla.fenix.ext.components
++import java.io.File
++import java.util.concurrent.Executors
++
++/**
++ * One-time import after the update from Nexa Browser 1.x (same package, so its files are still here):
++ * bookmarks, history (with original times), saved passwords (sealed with the shared Keystore key),
++ * open tabs and settings. Sign-in and sync state need no import: [NexaStore] uses 1.x's own file.
++ * Website cookies cannot be carried over (1.x used Android WebView); the person is told once.
++ */
++object NexaImport {
++    private const val DONE_KEY = "nexa2_import_done"
++    private const val MAX_TABS = 50
++    private val worker = Executors.newSingleThreadExecutor()
++
++    fun runOnce(context: Context, then: () -> Unit = {}) {
++        val app = context.applicationContext
++        val store = NexaStore(app)
++        if (store.flag(DONE_KEY)) return then()
++        worker.execute {
++            val counts = try {
++                import(app, store)
++            } catch (_: Exception) {
++                null
++            }
++            store.setFlag(DONE_KEY, true)
++            Handler(Looper.getMainLooper()).post {
++                if (counts != null && counts.first > 0) openTabs(app, counts.second)
++                if (counts != null && counts.first > 0) {
++                    Toast.makeText(app, app.getString(R.string.nexa_import_done) + "\n" + app.getString(R.string.nexa_import_cookies_note), Toast.LENGTH_LONG).show()
++                }
++                then()
++            }
++        }
++    }
++
++    /** Returns (items imported, tabs to open). */
++    private fun import(app: Context, store: NexaStore): Pair<Int, List<String>> {
++        val prefs = app.getSharedPreferences("nexa_browser", Context.MODE_PRIVATE)
++        val core = app.components.core
++        val data = FenixSyncData(app, store)
++        var n = 0
++        // bookmarks (1.x flat list; deleted ones are tombstones for sync and are skipped)
++        val bookmarks = store.bookmarksDoc().optJSONArray("items") ?: JSONArray()
++        runBlocking {
++            for (i in 0 until bookmarks.length()) {
++                val o = bookmarks.optJSONObject(i) ?: continue
++                val url = o.optString("url")
++                if (o.optBoolean("deleted") || url.isBlank()) continue
++                if (core.bookmarksStorage.getBookmarksWithUrl(url).getOrNull().isNullOrEmpty()) {
++                    core.bookmarksStorage.addItem(BookmarkRoot.Mobile.id, url, o.optString("title").ifBlank { url }, null)
++                    n++
++                }
++            }
++            // history, newest first, with the original visit times
++            val history = store.historyDoc().optJSONArray("items") ?: JSONArray()
++            for (i in 0 until history.length()) {
++                val o = history.optJSONObject(i) ?: continue
++                val url = o.optString("url")
++                if (url.isBlank() || !(url.startsWith("http://") || url.startsWith("https://"))) continue
++                core.historyStorage.recordVisitAt(url, o.optString("title").ifBlank { null }, o.optLong("time"))
++                n++
++            }
++        }
++        // passwords: 1.x kept them in files/passwords.sealed (Keystore AES-GCM, alias shared with 1.x)
++        val sealed = File(app.filesDir, "passwords.sealed")
++        if (sealed.exists()) {
++            KeystoreBox.decrypt(sealed.readText())?.let { plain ->
++                val arr = JSONArray(String(plain))
++                val list = (0 until arr.length()).map { SavedPassword.fromJson(arr.getJSONObject(it)) }
++                data.applyPasswords(list) // also links 1.x's ids to the new logins, so password sync continues
++                n += list.count { !it.deleted }
++            }
++        }
++        // settings (search suggestions, tracking protection)
++        data.applySettings(store.settingsDoc())
++        // open tabs
++        val tabs = mutableListOf<String>()
++        try {
++            val raw = prefs.getString("tabs2", null)
++            if (raw != null) {
++                val a = JSONArray(raw)
++                for (i in 0 until minOf(a.length(), MAX_TABS)) {
++                    val url = (a.opt(i) as? JSONObject)?.optString("url") ?: a.optString(i)
++                    if (url.startsWith("http://") || url.startsWith("https://")) tabs.add(url)
++                }
++            }
++        } catch (_: Exception) {
++            // no tabs to bring over
++        }
++        return n + tabs.size to tabs
++    }
++
++    private fun openTabs(app: Context, urls: List<String>) {
++        val addTab = app.components.useCases.tabsUseCases.addTab
++        urls.forEach { addTab(url = it, selectTab = false, startLoading = false) }
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt
+new file mode 100644
+index 0000000000..9e3e1a6b09
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt
+@@ -0,0 +1,62 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++import android.content.SharedPreferences
++import org.json.JSONArray
++import org.json.JSONObject
++import java.util.UUID
++
++/**
++ * Nexa account and sync state. Same SharedPreferences file and keys as Nexa Browser 1.1 ("nexa_browser"),
++ * so after the update from 1.1 the person is still signed in and sync continues where it stopped.
++ */
++class NexaStore(context: Context) {
++    private val prefs: SharedPreferences = context.getSharedPreferences("nexa_browser", Context.MODE_PRIVATE)
++
++    val deviceId: String
++        get() = prefs.getString("device_id", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("device_id", it).apply() }
++
++    fun syncRev(c: String): Int = prefs.getInt("sync_rev_$c", 0)
++    fun setSyncRev(c: String, rev: Int) = prefs.edit().putInt("sync_rev_$c", rev).apply()
++    fun resetSyncRevs() {
++        val e = prefs.edit()
++        for (c in NexaAccount.COLLECTIONS) e.remove("sync_rev_$c")
++        e.apply()
++    }
++
++    fun syncEnabled(c: String): Boolean = prefs.getBoolean("sync_on_$c", c != "passwords")
++    fun setSyncEnabled(c: String, on: Boolean) = prefs.edit().putBoolean("sync_on_$c", on).apply()
++
++    var lastSync: Long
++        get() = prefs.getLong("last_sync", 0)
++        set(v) = prefs.edit().putLong("last_sync", v).apply()
++    var lastSyncError: String?
++        get() = prefs.getString("last_sync_error", null)
++        set(v) = prefs.edit().putString("last_sync_error", v).apply()
++
++    fun secret(key: String): String? = prefs.getString("secret_$key", null)
++    fun setSecret(key: String, v: String?) = prefs.edit().apply { if (v == null) remove("secret_$key") else putString("secret_$key", v) }.apply()
++    fun string(key: String): String? = prefs.getString(key, null)
++    fun setString(key: String, v: String?) = prefs.edit().apply { if (v == null) remove(key) else putString(key, v) }.apply()
++    fun flag(key: String): Boolean = prefs.getBoolean(key, false)
++    fun setFlag(key: String, v: Boolean) = prefs.edit().putBoolean(key, v).apply()
++
++    /** The last merged copy of each collection (what this phone and the server agreed on). */
++    fun doc(key: String, empty: () -> JSONObject): JSONObject = try {
++        prefs.getString(key, null)?.let { JSONObject(it) } ?: empty()
++    } catch (_: Exception) {
++        empty()
++    }
++    fun setDoc(key: String, doc: JSONObject?) = prefs.edit().putString(key, doc?.toString()).apply()
++
++    fun bookmarksDoc() = doc("bookmarks2") { JSONObject().put("items", JSONArray()) }
++    fun historyDoc() = doc("history2") { JSONObject().put("items", JSONArray()) }
++    fun settingsDoc() = doc("settings") { JSONObject().put("values", JSONObject()) }
++    var remoteTabsDoc: JSONObject?
++        get() = string("remote_tabs")?.let { try { JSONObject(it) } catch (_: Exception) { null } }
++        set(v) = setString("remote_tabs", v?.toString())
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt
+new file mode 100644
+index 0000000000..3929e79f30
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt
+@@ -0,0 +1,122 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import org.json.JSONArray
++import org.json.JSONObject
++import java.security.MessageDigest
++import java.security.SecureRandom
++import java.util.Base64
++import javax.crypto.Cipher
++import javax.crypto.SecretKey
++import javax.crypto.SecretKeyFactory
++import javax.crypto.spec.GCMParameterSpec
++import javax.crypto.spec.PBEKeySpec
++import javax.crypto.spec.SecretKeySpec
++
++data class SavedPassword(
++    val id: String,
++    val origin: String,
++    val username: String,
++    val password: String,
++    val updatedAt: Long,
++    val deleted: Boolean = false,
++) {
++    fun toJson(): JSONObject = JSONObject()
++        .put("id", id).put("origin", origin).put("username", username).put("password", password)
++        .put("updatedAt", updatedAt).put("deleted", deleted)
++
++    companion object {
++        fun fromJson(o: JSONObject) = SavedPassword(
++            o.optString("id"), o.optString("origin"), o.optString("username"), o.optString("password"),
++            o.optLong("updatedAt"), o.optBoolean("deleted"),
++        )
++    }
++}
++
++/** Strong passwords: 16 characters from SecureRandom with every class present, no look-alike characters. */
++object PasswordGenerator {
++    private const val LOWER = "abcdefghijkmnpqrstuvwxyz"
++    private const val UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ"
++    private const val DIGIT = "23456789"
++    private const val SYMBOL = "-_.!@#%*+=?"
++    private val rnd = SecureRandom()
++
++    fun generate(length: Int = 16): String {
++        require(length >= 8)
++        val all = LOWER + UPPER + DIGIT + SYMBOL
++        while (true) {
++            val s = CharArray(length) { all[rnd.nextInt(all.length)] }
++            if (s.any { it in LOWER } && s.any { it in UPPER } && s.any { it in DIGIT } && s.any { it in SYMBOL }) return String(s)
++        }
++    }
++}
++
++/**
++ * Breach check with the free Pwned Passwords range API (k-anonymity): only the first 5 hex characters
++ * of the password's SHA-1 are sent; the match is found on the phone.
++ */
++object BreachCheck {
++    fun sha1Hex(p: String): String = MessageDigest.getInstance("SHA-1").digest(p.toByteArray()).joinToString("") { String.format("%02X", it) }
++
++    /** Times the password appears in known breaches, from a range response ("SUFFIX:COUNT" lines). */
++    fun countIn(rangeBody: String, password: String): Int {
++        val suffix = sha1Hex(password).substring(5)
++        for (line in rangeBody.lineSequence()) {
++            val i = line.indexOf(':')
++            if (i == 35 && line.regionMatches(0, suffix, 0, 35, ignoreCase = true)) return line.substring(36).trim().toIntOrNull() ?: 0
++        }
++        return 0
++    }
++}
++
++/**
++ * End-to-end encryption of the password list for sync: PBKDF2-HMAC-SHA256 (600,000 rounds) of the user's
++ * sync passphrase, AES-256-GCM. The server only ever sees {v, salt, iter, iv, data}.
++ */
++object VaultCrypto {
++    const val ITERATIONS = 600_000
++    private val rnd = SecureRandom()
++    private val b64e = Base64.getEncoder()
++    private val b64d = Base64.getDecoder()
++
++    fun newSalt(): ByteArray = ByteArray(16).also { rnd.nextBytes(it) }
++
++    fun deriveKey(passphrase: CharArray, salt: ByteArray, iterations: Int = ITERATIONS): SecretKey {
++        val spec = PBEKeySpec(passphrase, salt, iterations, 256)
++        try {
++            val raw = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
++            return SecretKeySpec(raw, "AES")
++        } finally {
++            spec.clearPassword()
++        }
++    }
++
++    fun seal(entries: List<SavedPassword>, key: SecretKey, salt: ByteArray, iterations: Int = ITERATIONS): JSONObject {
++        val iv = ByteArray(12).also { rnd.nextBytes(it) }
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, iv))
++        c.updateAAD("nexa-passwords-v1".toByteArray())
++        val arr = JSONArray()
++        entries.forEach { arr.put(it.toJson()) }
++        val data = c.doFinal(JSONObject().put("entries", arr).toString().toByteArray())
++        return JSONObject().put("v", 1).put("salt", b64e.encodeToString(salt)).put("iter", iterations)
++            .put("iv", b64e.encodeToString(iv)).put("data", b64e.encodeToString(data))
++    }
++
++    fun saltOf(vault: JSONObject): ByteArray = b64d.decode(vault.getString("salt"))
++    fun iterationsOf(vault: JSONObject): Int = vault.getInt("iter")
++
++    /** Throws when the passphrase is wrong or the vault was changed. */
++    fun open(vault: JSONObject, key: SecretKey): List<SavedPassword> {
++        require(vault.optInt("v") == 1) { "unknown vault version" }
++        val c = Cipher.getInstance("AES/GCM/NoPadding")
++        c.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, b64d.decode(vault.getString("iv"))))
++        c.updateAAD("nexa-passwords-v1".toByteArray())
++        val o = JSONObject(String(c.doFinal(b64d.decode(vault.getString("data")))))
++        val arr = o.getJSONArray("entries")
++        return (0 until arr.length()).map { SavedPassword.fromJson(arr.getJSONObject(it)) }
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt
+new file mode 100644
+index 0000000000..7283b05634
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt
+@@ -0,0 +1,19 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import java.security.MessageDigest
++import java.security.SecureRandom
++import java.util.Base64
++
++/** PKCE (RFC 7636, S256) and state values for "Sign in with Nexa". */
++object Pkce {
++    private val rnd = SecureRandom()
++    private val enc = Base64.getUrlEncoder().withoutPadding()
++
++    fun random(bytes: Int = 32): String = ByteArray(bytes).also { rnd.nextBytes(it) }.let { enc.encodeToString(it) }
++
++    fun challenge(verifier: String): String = enc.encodeToString(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt
+new file mode 100644
+index 0000000000..327c12c738
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt
+@@ -0,0 +1,119 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import org.json.JSONArray
++import org.json.JSONObject
++
++/**
++ * How two copies of a synced collection become one (phone and server, or two phones). Pure functions,
++ * unit-tested. Every collection is a JSON object:
++ *   bookmarks  {"items":[{id,url,title,time,updatedAt,deleted}]}       newest updatedAt wins per id; deletions are kept 90 days
++ *   history    {"items":[{url,title,time}], "cleared":[[from,to],..]}   union by url (newest visit), cleared time ranges apply everywhere
++ *   tabs       {"devices":{id:{name,updatedAt,tabs:[{url,title}]}}}    each device owns its own entry
++ *   settings   {"values":{key:{v,updatedAt}}}                         newest value wins per key
++ *   passwords  merged inside the vault (mergePasswords), the server only sees the sealed vault
++ */
++object SyncMerge {
++    const val HISTORY_MAX = 1500
++    private const val TOMBSTONE_MS = 90L * 24 * 60 * 60 * 1000
++
++    fun mergeBookmarks(a: JSONObject?, b: JSONObject?, now: Long): JSONObject {
++        val byId = LinkedHashMap<String, JSONObject>()
++        for (src in listOf(a, b)) {
++            val arr = src?.optJSONArray("items") ?: continue
++            for (i in 0 until arr.length()) {
++                val o = arr.optJSONObject(i) ?: continue
++                val id = o.optString("id").ifEmpty { o.optString("url") }
++                if (id.isEmpty()) continue
++                val cur = byId[id]
++                if (cur == null || o.optLong("updatedAt") > cur.optLong("updatedAt")) byId[id] = o
++            }
++        }
++        val out = JSONArray()
++        byId.values
++            .filter { !(it.optBoolean("deleted") && now - it.optLong("updatedAt") > TOMBSTONE_MS) }
++            .sortedByDescending { it.optLong("time") }
++            .take(3000)
++            .forEach { out.put(it) }
++        return JSONObject().put("items", out)
++    }
++
++    fun mergeHistory(a: JSONObject?, b: JSONObject?): JSONObject {
++        val cleared = mutableListOf<LongArray>()
++        for (src in listOf(a, b)) {
++            val arr = src?.optJSONArray("cleared") ?: continue
++            for (i in 0 until arr.length()) {
++                val r = arr.optJSONArray(i) ?: continue
++                cleared.add(longArrayOf(r.optLong(0), r.optLong(1)))
++            }
++        }
++        val ranges = normalize(cleared)
++        val byUrl = HashMap<String, JSONObject>()
++        for (src in listOf(a, b)) {
++            val arr = src?.optJSONArray("items") ?: continue
++            for (i in 0 until arr.length()) {
++                val o = arr.optJSONObject(i) ?: continue
++                val url = o.optString("url")
++                val t = o.optLong("time")
++                if (url.isEmpty() || ranges.any { t in it[0]..it[1] }) continue
++                val cur = byUrl[url]
++                if (cur == null || t > cur.optLong("time")) byUrl[url] = o
++            }
++        }
++        val items = JSONArray()
++        byUrl.values.sortedByDescending { it.optLong("time") }.take(HISTORY_MAX).forEach { items.put(it) }
++        val rr = JSONArray()
++        ranges.takeLast(50).forEach { rr.put(JSONArray().put(it[0]).put(it[1])) }
++        return JSONObject().put("items", items).put("cleared", rr)
++    }
++
++    /** Overlapping or touching ranges joined, sorted. */
++    fun normalize(list: List<LongArray>): List<LongArray> {
++        val s = list.filter { it[0] <= it[1] }.sortedBy { it[0] }
++        val out = mutableListOf<LongArray>()
++        for (r in s) {
++            val last = out.lastOrNull()
++            if (last != null && r[0] <= last[1] + 1) last[1] = maxOf(last[1], r[1]) else out.add(longArrayOf(r[0], r[1]))
++        }
++        return out
++    }
++
++    /** Server tabs with this device's entry replaced; devices silent for 60 days are dropped. */
++    fun mergeTabs(server: JSONObject?, deviceId: String, mine: JSONObject, now: Long): JSONObject {
++        val devices = JSONObject()
++        val src = server?.optJSONObject("devices")
++        if (src != null) {
++            for (k in src.keys()) {
++                val d = src.optJSONObject(k) ?: continue
++                if (k != deviceId && now - d.optLong("updatedAt") < 60L * 24 * 60 * 60 * 1000) devices.put(k, d)
++            }
++        }
++        devices.put(deviceId, mine)
++        return JSONObject().put("devices", devices)
++    }
++
++    fun mergeSettings(a: JSONObject?, b: JSONObject?): JSONObject {
++        val out = JSONObject()
++        for (src in listOf(a, b)) {
++            val v = src?.optJSONObject("values") ?: continue
++            for (k in v.keys()) {
++                val o = v.optJSONObject(k) ?: continue
++                val cur = out.optJSONObject(k)
++                if (cur == null || o.optLong("updatedAt") > cur.optLong("updatedAt")) out.put(k, o)
++            }
++        }
++        return JSONObject().put("values", out)
++    }
++
++    fun mergePasswords(a: List<SavedPassword>, b: List<SavedPassword>, now: Long): List<SavedPassword> {
++        val byId = LinkedHashMap<String, SavedPassword>()
++        for (p in a + b) {
++            val cur = byId[p.id]
++            if (cur == null || p.updatedAt > cur.updatedAt) byId[p.id] = p
++        }
++        return byId.values.filter { !(it.deleted && now - it.updatedAt > TOMBSTONE_MS) }
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
+index 8e08d2fa86..dd5f577eb4 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
+@@ -377,6 +377,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
+ 
+         val directions: NavDirections? =
+             when (preference.key) {
++                // Nexa: Sign in with Nexa and sync
++                resources.getString(R.string.nexa_pref_key_account) -> {
++                    startActivity(android.content.Intent(requireContext(), org.mozilla.fenix.nexa.NexaAccountActivity::class.java))
++                    null
++                }
++
+                 /* Top level account preferences.
+                 Note: Only ONE of these preferences is visible at a time. */
+                 resources.getString(R.string.pref_key_sign_in) -> {
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
+index 291fb9ff86..60aba73fd6 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
+@@ -109,6 +109,12 @@ class TurnOnSyncFragment : Fragment(), AccountObserver, SystemInsetsPaddedFragme
+ 
+     override fun onResume() {
+         super.onResume()
++        // Nexa: no Mozilla account; every "sign in to sync" entry opens Sign in with Nexa instead.
++        if (NEXA_NO_MOZILLA_ACCOUNT) {
++            startActivity(android.content.Intent(requireContext(), org.mozilla.fenix.nexa.NexaAccountActivity::class.java))
++            findNavController().popBackStack()
++            return
++        }
+ 
+         if (
+             pairWithEmailStarted || requireComponents.backgroundServices.accountManager.authenticatedAccount() != null
+diff --git a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
+new file mode 100644
+index 0000000000..0d2b0ef573
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
+@@ -0,0 +1,37 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser's own strings. Translations go in values-<locale>/nexa_strings.xml; English is the fallback. -->
++<resources>
++    <string name="nexa_pref_key_account" translatable="false">nexa_account</string>
++    <string name="nexa_account_title">Nexa account</string>
++    <string name="nexa_account_summary">Sign in with Nexa to sync bookmarks, history, tabs, settings and passwords</string>
++    <string name="nexa_account_signed_in_as">Signed in as %1$s</string>
++    <string name="nexa_account_not_signed_in">Not signed in. Your data stays on this phone.</string>
++    <string name="nexa_account_sign_in">Sign in with Nexa</string>
++    <string name="nexa_account_sync_now">Sync now</string>
++    <string name="nexa_account_last_sync">Last synced: %1$s</string>
++    <string name="nexa_account_never_synced">Not synced yet</string>
++    <string name="nexa_account_sync_problem">Sync problem: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">Bookmarks</string>
++    <string name="nexa_account_sync_history">History</string>
++    <string name="nexa_account_sync_tabs">Open tabs</string>
++    <string name="nexa_account_sync_settings">Settings</string>
++    <string name="nexa_account_passwords">Passwords (end-to-end encrypted)</string>
++    <string name="nexa_account_passwords_explain">Passwords are encrypted on this phone with a sync passphrase that only you know. Nexa cannot read them. Use the same passphrase on your other phones.</string>
++    <string name="nexa_account_set_passphrase">Set sync passphrase</string>
++    <string name="nexa_account_passphrase_hint">Sync passphrase (at least 8 characters)</string>
++    <string name="nexa_account_passphrase_short">Use at least 8 characters.</string>
++    <string name="nexa_account_stop_passwords">Stop syncing passwords</string>
++    <string name="nexa_account_remote_tabs">Tabs on your other devices</string>
++    <string name="nexa_account_no_remote_tabs">No tabs from other devices yet.</string>
++    <string name="nexa_account_sign_out">Sign out</string>
++    <string name="nexa_account_sign_out_delete">Sign out and delete synced data</string>
++    <string name="nexa_account_sign_out_delete_confirm">This deletes your synced bookmarks, history, tabs, settings and passwords from Nexa\'s server. The copies on your phones stay. Continue?</string>
++    <string name="nexa_account_signed_in_toast">Signed in with Nexa. Syncing…</string>
++    <string name="nexa_ok">OK</string>
++    <string name="nexa_cancel">Cancel</string>
++    <string name="nexa_import_done">Your bookmarks, history and passwords from Nexa Browser 1.x are here.</string>
++    <string name="nexa_import_cookies_note">Websites will ask you to sign in again once: the new browser engine cannot read the old one\'s cookies.</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/xml/preferences.xml b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
+index b18591d19c..2b80ba8f1b 100644
+--- a/mobile/android/fenix/app/src/main/res/xml/preferences.xml
++++ b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
+@@ -6,6 +6,13 @@
+ <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto">
+ 
++    <androidx.preference.Preference
++        android:key="@string/nexa_pref_key_account"
++        android:icon="@drawable/mozac_ic_avatar_circle_24"
++        android:summary="@string/nexa_account_summary"
++        android:title="@string/nexa_account_title"
++        app:allowDividerBelow="false" />
++
+     <androidx.preference.Preference
+         android:key="@string/pref_key_sign_in"
+         android:layout="@layout/sign_in_preference"
+-- 
+2.43.0
+

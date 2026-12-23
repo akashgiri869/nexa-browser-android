@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nexa Browser branding. Copyright NexaSoft. Not covered by the Mozilla trademarks. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp" android:height="32dp" android:viewportWidth="140" android:viewportHeight="56">
+    <path android:strokeColor="#0B0F1A" android:strokeWidth="7" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M6,46 L6,10 L30,46 L30,10" />
+    <path android:strokeColor="#0B0F1A" android:strokeWidth="6" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M45,33 L68,33 A11.5,11.5 0 1 0 64.6,41.5" />
+    <path android:strokeColor="#0B0F1A" android:strokeWidth="6" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M80,21 L100,46 M100,21 L80,46" />
+    <path android:strokeColor="#0B0F1A" android:strokeWidth="6" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M133,21 L133,46 M133,33.5 A11.5,11.5 0 1 1 110,33.5 A11.5,11.5 0 1 1 133,33.5" />
+</vector>

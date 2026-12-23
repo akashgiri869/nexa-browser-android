@@ -1,0 +1,385 @@
+From f9ee63efd8401cbafc4551e13fa7c0dfe0c87b4e Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 16:45:43 +0000
+Subject: [PATCH 1/9] Nexa privacy (1/2): no telemetry, crash upload,
+ experiments, Pocket, sponsored, Suggest, Firebase push, Mozilla account UI
+
+- TELEMETRY and CRASH_REPORTING false in every build type; no Sentry token read; Glean endpoint
+  is a dead local address as a second line.
+- Telemetry, marketing, daily-usage ping, studies: fixed off (not user preferences).
+- Nimbus is built without a server: no experiments or rollouts fetched.
+- Pocket stories, sponsored stories, sponsored shortcuts (Contile), Firefox Suggest and its
+  sponsored/non-sponsored suggestions, ads client: fixed off.
+- Firebase Cloud Messaging removed (lib-push-firebase dependency and manifest service); the push
+  component gets a no-op service that reports itself unavailable.
+- Mozilla account entries hidden in Settings.
+- -PnexaWarningsAllowed turns off Kotlin warnings-as-errors for our night builds.
+---
+ mobile/android/fenix/app/build.gradle         |  18 +--
+ .../fenix/app/src/main/AndroidManifest.xml    |   8 --
+ .../mozilla/fenix/experiments/NimbusSetup.kt  |   3 +-
+ .../org/mozilla/fenix/ext/Configuration.kt    |   6 +-
+ .../mozilla/fenix/push/FirebasePushService.kt |  18 ++-
+ .../fenix/settings/account/AccountUiView.kt   |  12 ++
+ .../java/org/mozilla/fenix/utils/Settings.kt  | 113 ++++++++----------
+ .../org/mozilla/conventions/ProjectPlugin.kt  |   3 +-
+ 8 files changed, 85 insertions(+), 96 deletions(-)
+
+diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
+index 4e2a7445dc..8f8f1a9b6b 100644
+--- a/mobile/android/fenix/app/build.gradle
++++ b/mobile/android/fenix/app/build.gradle
+@@ -348,15 +348,12 @@ androidComponents {
+ // -------------------------------------------------------------------------------------------------
+ 
+ android.defaultConfig.with {
+-    buildConfigField 'boolean', 'CRASH_REPORTING', 'true'
+-    buildConfigField 'boolean', 'TELEMETRY', 'true'
++    // Nexa: no telemetry, no crash upload, in every build type.
++    buildConfigField 'boolean', 'CRASH_REPORTING', 'false'
++    buildConfigField 'boolean', 'TELEMETRY', 'false'
+ 
+     // Reading the sentry token from a local file (if it exists). In a release task on taskcluster it will be available.
+     buildConfigField 'String', 'SENTRY_TOKEN', 'null'
+-    try {
+-        def token = new File("${rootDir}/.sentry_token").text.trim()
+-        buildConfigField 'String', 'SENTRY_TOKEN', '"' + token + '"'
+-    } catch (FileNotFoundException ignored) {}
+ 
+     // Setting buildDate with every build ID changes the generated BuildConfig and slows down the
+     // build, so debug builds (overridden below) use a fixed string instead.
+@@ -394,12 +391,8 @@ android.defaultConfig.with {
+         buildConfigField 'String', 'GPS_INTEGRITY_TOKEN', '""'
+     }
+ 
+-    if (gradle.hasProperty("localProperties.glean.custom.server.url")) {
+-        def url = gradle.getProperty("localProperties.glean.custom.server.url")
+-        buildConfigField 'String', 'GLEAN_CUSTOM_URL', url
+-    } else {
+-        buildConfigField 'String', 'GLEAN_CUSTOM_URL', 'null'
+-    }
++    // Nexa: Glean upload is off; should anything enable it, pings go to an address that never answers.
++    buildConfigField 'String', 'GLEAN_CUSTOM_URL', '"https://127.0.0.1:9"'
+ 
+     if (project.hasProperty("official") || gradle.hasProperty("localProperties.official")) {
+         buildConfigField 'Boolean', 'MOZILLA_OFFICIAL', 'true'
+@@ -584,7 +577,6 @@ dependencies {
+     implementation project(':components:lib-crash')
+     implementation project(':components:lib-crash-sentry')
+     implementation project(':components:lib-dataprotect')
+-    implementation project(':components:lib-push-firebase')
+     implementation project(':components:lib-state')
+     implementation project(':components:lib-accelerometer-sensormanager')
+     implementation project(':components:lib-installation-blockstore')
+diff --git a/mobile/android/fenix/app/src/main/AndroidManifest.xml b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+index 221b8484e0..262e2f16b9 100644
+--- a/mobile/android/fenix/app/src/main/AndroidManifest.xml
++++ b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+@@ -844,14 +844,6 @@
+             android:name=".messaging.NotificationDismissedService"
+             android:exported="false" />
+ 
+-        <service
+-            android:name=".push.FirebasePushService"
+-            android:exported="false">
+-            <intent-filter>
+-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+-            </intent-filter>
+-        </service>
+-
+         <service
+             android:name=".perf.ProfilerService"
+             android:foregroundServiceType="specialUse"
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/experiments/NimbusSetup.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/experiments/NimbusSetup.kt
+index 88d58937c3..2fc141f331 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/experiments/NimbusSetup.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/experiments/NimbusSetup.kt
+@@ -97,7 +97,8 @@ fun createNimbus(
+             recordedContext = recordedNimbusContext
+             this.geckoPrefHandler = geckoPrefHandler
+         }
+-        .build(appInfo, serverSettings)
++        // Nexa: no server, so no experiments or rollouts are ever fetched from Mozilla.
++        .build(appInfo, null.also { serverSettings.hashCode() })
+         .also { nimbusApi ->
+             nimbusApi.recordIsReady(FxNimbus.features.nimbusIsReady.value().eventCount)
+         }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/ext/Configuration.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/ext/Configuration.kt
+index ec539a5fe4..c9606c7374 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/ext/Configuration.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/ext/Configuration.kt
+@@ -11,7 +11,11 @@ import org.mozilla.fenix.BuildConfig
+ import org.mozilla.fenix.R
+ 
+ /** Get custom Glean server URL if available. */
+-fun getCustomGleanServerUrlIfAvailable(context: Context): String? {
++@Suppress("UNUSED_PARAMETER")
++fun getCustomGleanServerUrlIfAvailable(context: Context): String? = BuildConfig.GLEAN_CUSTOM_URL
++
++@Suppress("unused")
++private fun upstreamCustomGleanServerUrl(context: Context): String? {
+     return if (BuildConfig.GLEAN_CUSTOM_URL.isNullOrEmpty()) {
+         PreferenceManager.getDefaultSharedPreferences(context)
+             .getString(
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/FirebasePushService.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/FirebasePushService.kt
+index 9ca2be4cba..7f4a3b8056 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/FirebasePushService.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/push/FirebasePushService.kt
+@@ -4,10 +4,16 @@
+ 
+ package org.mozilla.fenix.push
+ 
+-import android.annotation.SuppressLint
+-import mozilla.components.feature.push.AutoPushFeature
+-import mozilla.components.lib.push.firebase.AbstractFirebasePushService
++import android.content.Context
++import mozilla.components.concept.push.PushService
+ 
+-/** A singleton instance of the FirebasePushService needed for communicating between FCM and the [AutoPushFeature]. */
+-@SuppressLint("MissingFirebaseInstanceTokenRefresh") // Implemented internally.
+-class FirebasePushService : AbstractFirebasePushService()
++/**
++ * Nexa: no Firebase Cloud Messaging and no Mozilla push servers. This no-op service keeps the
++ * push component's type in place; [isServiceAvailable] is false, so push never starts.
++ */
++class FirebasePushService : PushService {
++    override fun start(context: Context) = Unit
++    override fun stop() = Unit
++    override fun deleteToken() = Unit
++    override fun isServiceAvailable(context: Context): Boolean = false
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountUiView.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountUiView.kt
+index 8aac7824ee..d678b483ef 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountUiView.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/AccountUiView.kt
+@@ -16,6 +16,9 @@ import org.mozilla.fenix.R
+ import org.mozilla.fenix.ext.components
+ import org.mozilla.fenix.settings.requirePreference
+ 
++
++/** Nexa: Mozilla account sign-in is not offered. */
++internal const val NEXA_NO_MOZILLA_ACCOUNT = true
+ class AccountUiView(
+     fragment: PreferenceFragmentCompat,
+     private val scope: CoroutineScope,
+@@ -43,6 +46,15 @@ class AccountUiView(
+      * and logged-in but needs to re-authenticate.
+      */
+     fun updateAccountUIState(context: Context, profile: Profile?) {
++        // Nexa: no Mozilla account. Sign-in and sync are "Sign in with Nexa" (Nexa settings section).
++        if (NEXA_NO_MOZILLA_ACCOUNT) {
++            preferenceSignIn.isVisible = false
++            preferenceSignInPromo.isVisible = false
++            preferenceFirefoxAccount.isVisible = false
++            preferenceFirefoxAccountAuthError.isVisible = false
++            accountPreferenceCategory.isVisible = false
++            return
++        }
+         val account = accountManager.authenticatedAccount()
+ 
+         // Signed-in, no problems.
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index 9190824a66..501e3500d4 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -197,12 +197,10 @@ class Settings(
+ 
+     /** Indicates if the stories homescreen section should be shown. */
+     @Suppress("DEPRECATION")
+-    var showPocketRecommendationsFeature by
+-        lazyFeatureFlagBooleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_pocket_homescreen_recommendations),
+-            featureFlag = ContentRecommendationsFeatureHelper.isContentRecommendationsFeatureEnabled(appContext),
+-            defaultValue = { homescreenSections[HomeScreenSection.POCKET] == true },
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var showPocketRecommendationsFeature: Boolean
++        get() = false
++        set(_) {}
+ 
+     /** Indicates what simple toolbar shortcut key is currently selected. */
+     var toolbarSimpleShortcutKey: String by
+@@ -240,12 +238,9 @@ class Settings(
+ 
+     /** Indicates if the Pocket recommendations homescreen section should also show sponsored stories. */
+     @Suppress("DEPRECATION")
+-    val showPocketSponsoredStories by
+-        lazyFeatureFlagBooleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_pocket_sponsored_stories),
+-            defaultValue = { homescreenSections[HomeScreenSection.POCKET_SPONSORED_STORIES] == true },
+-            featureFlag = ContentRecommendationsFeatureHelper.isPocketSponsoredStoriesFeatureEnabled(appContext),
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    val showPocketSponsoredStories: Boolean
++        get() = false
+ 
+     /** Indicates whether or not the "Recently Visited" section should be shown on the home screen. */
+     var historyMetadataUIFeature by
+@@ -712,17 +707,15 @@ class Settings(
+             default = false,
+         )
+ 
+-    var isTelemetryEnabled by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_telemetry),
+-            default = true,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var isTelemetryEnabled: Boolean
++        get() = false
++        set(_) {}
+ 
+-    var isMarketingTelemetryEnabled by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_marketing_telemetry),
+-            default = false,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var isMarketingTelemetryEnabled: Boolean
++        get() = false
++        set(_) {}
+ 
+     var hasMadeMarketingTelemetrySelection by
+         booleanPreference(
+@@ -841,18 +834,15 @@ class Settings(
+      * because this setting was added in early 2025 and we want to make sure that users who upgrade and had telemetry
+      * disabled don't start sending the daily usage ping telemetry.
+      */
+-    var isDailyUsagePingEnabled by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_daily_usage_ping),
+-            default = isTelemetryEnabled,
+-            persistDefaultIfNotExists = true,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var isDailyUsagePingEnabled: Boolean
++        get() = false
++        set(_) {}
+ 
+-    var isExperimentationEnabled by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_experimentation_v2),
+-            default = isTelemetryEnabled,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var isExperimentationEnabled: Boolean
++        get() = false
++        set(_) {}
+ 
+     /**
+      * This lets us know if the user has disabled experimentation manually so that we know if we should re-enable
+@@ -2419,11 +2409,10 @@ class Settings(
+         )
+ 
+     /** Indicates if the Contile functionality should be visible. */
+-    var showContileFeature by
+-        booleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_enable_contile),
+-            default = true,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var showContileFeature: Boolean
++        get() = false
++        set(_) {}
+ 
+     /** Blocklist used to filter items from the home screen that have previously been removed. */
+     var homescreenBlocklist by
+@@ -2553,11 +2542,10 @@ class Settings(
+         )
+ 
+     /** Indicates if the marketing onboarding card should be shown to the user. */
+-    var shouldShowMarketingOnboarding by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_should_show_marketing_onboarding),
+-            default = false,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var shouldShowMarketingOnboarding: Boolean
++        get() = false
++        set(_) {}
+ 
+     var shouldUseMinimalBottomToolbarWhenEnteringText by
+         booleanPreference(
+@@ -2700,11 +2688,10 @@ class Settings(
+         get() = enableHomepageSearchBar && toolbarPosition == ToolbarPosition.TOP
+ 
+     /** Indicates if the Mozilla Ads Client for Sponsored Stories is enabled. */
+-    var enableAdsClientForStories by
+-        booleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_enable_ads_client_for_stories),
+-            default = { FxNimbus.features.adsClientForStories.value().enabled },
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var enableAdsClientForStories: Boolean
++        get() = false
++        set(_) {}
+ 
+     /** Indicates if more shortcuts should be shown. */
+     var showMoreShortcuts by
+@@ -2791,12 +2778,10 @@ class Settings(
+ 
+     /** Indicates if Firefox Suggest is enabled. */
+     @Suppress("DEPRECATION")
+-    var enableFxSuggest by
+-        lazyFeatureFlagBooleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_enable_fxsuggest),
+-            defaultValue = { FxNimbus.features.fxSuggest.value().enabled },
+-            featureFlag = FeatureFlags.FX_SUGGEST,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var enableFxSuggest: Boolean
++        get() = false
++        set(_) {}
+ 
+     /** Indicates if boosting AMP/wiki suggestions is enabled. */
+     val boostAmpWikiSuggestions: Boolean
+@@ -2814,24 +2799,20 @@ class Settings(
+      * computed lazily, and based on whether Firefox Suggest is enabled.
+      */
+     @Suppress("DEPRECATION")
+-    var showSponsoredSuggestions by
+-        lazyFeatureFlagBooleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_show_sponsored_suggestions),
+-            defaultValue = { enableFxSuggest },
+-            featureFlag = FeatureFlags.FX_SUGGEST,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var showSponsoredSuggestions: Boolean
++        get() = false
++        set(_) {}
+ 
+     /**
+      * Indicates if the user has chosen to show search suggestions for web content in the awesomebar. The default value
+      * is computed lazily, and based on whether Firefox Suggest is enabled.
+      */
+     @Suppress("DEPRECATION")
+-    var showNonSponsoredSuggestions by
+-        lazyFeatureFlagBooleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_show_nonsponsored_suggestions),
+-            defaultValue = { enableFxSuggest },
+-            featureFlag = FeatureFlags.FX_SUGGEST,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var showNonSponsoredSuggestions: Boolean
++        get() = false
++        set(_) {}
+ 
+     /**
+      * Indicates that the user does not want warned of a translations model download while in data saver mode and using
+diff --git a/mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt b/mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
+index 3b39e8b074..ab9d9281f1 100644
+--- a/mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
++++ b/mobile/android/gradle/plugins/conventions/src/main/java/org/mozilla/conventions/ProjectPlugin.kt
+@@ -352,7 +352,8 @@ class ProjectPlugin : Plugin<Project> {
+     private fun configureKotlinWarningsAsErrors(project: Project) {
+         project.tasks.withType<KotlinCompile>().configureEach {
+             compilerOptions {
+-                allWarningsAsErrors.set(true)
++                // Nexa: -PnexaWarningsAllowed keeps a warning in our patches from failing a night build.
++                allWarningsAsErrors.set(!project.hasProperty("nexaWarningsAllowed"))
+             }
+         }
+     }
+-- 
+2.43.0
+

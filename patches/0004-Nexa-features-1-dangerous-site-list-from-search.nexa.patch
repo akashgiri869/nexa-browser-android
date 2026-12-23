@@ -1,0 +1,462 @@
+From bf4e67b48992bfdf1923de56d48881019925fbac Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 16:55:10 +0000
+Subject: [PATCH 4/9] Nexa features (1): dangerous-site list from
+ search.nexamail.in, checked before each top-level load
+
+Same list and protocol as Nexa Browser 1.1: 4-byte SHA-256 host prefixes on the phone (refreshed every
+12 h, ETag), the server is asked for full hashes only on a prefix match; a match shows Gecko's
+malware/phishing warning page. Offline: the page loads (checked again next time).
+---
+ .../mozilla/fenix/AppRequestInterceptor.kt    |  32 ++++++
+ .../org/mozilla/fenix/FenixApplication.kt     |   3 +
+ .../main/java/org/mozilla/fenix/nexa/Hosts.kt |  75 +++++++++++++
+ .../main/java/org/mozilla/fenix/nexa/Nexa.kt  |  18 ++++
+ .../java/org/mozilla/fenix/nexa/NexaApi.kt    |  94 ++++++++++++++++
+ .../java/org/mozilla/fenix/nexa/NexaSafety.kt | 102 ++++++++++++++++++
+ .../org/mozilla/fenix/nexa/SafetyPrefixes.kt  |  59 ++++++++++
+ 7 files changed, 383 insertions(+)
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
+index 81166bea95..2d0d14893e 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
+@@ -58,6 +58,38 @@ class AppRequestInterceptor(
+             return null
+         }
+ 
++        // Nexa: dangerous-site list. Almost every host passes at once (no prefix match on the phone);
++        // a match holds the load until the server has answered, then shows Gecko's warning page or loads.
++        if (!isSubframeRequest) {
++            val host = org.mozilla.fenix.nexa.Hosts.hostOf(uri)
++            if (host != null && org.mozilla.fenix.nexa.NexaSafety.needsCheck(host)) {
++                val isPrivate = isPrivateForSession(engineSession)
++                org.mozilla.fenix.nexa.NexaSafety.check(host) { kind ->
++                    if (kind == null) {
++                        engineSession.loadUrl(uri)
++                    } else {
++                        val type = if (kind == "phishing") {
++                            ErrorType.ERROR_SAFEBROWSING_PHISHING_URI
++                        } else {
++                            ErrorType.ERROR_SAFEBROWSING_MALWARE_URI
++                        }
++                        engineSession.loadUrl(
++                            ErrorPages.createUrlEncodedErrorPage(
++                                context = context,
++                                errorType = type,
++                                uri = uri,
++                                htmlResource = getRiskLevel(type).htmlRes,
++                                errorStringsProvider = FenixErrorStringsProvider(),
++                                isPrivate = isPrivate,
++                                archiveActionEnabled = false,
++                            ),
++                        )
++                    }
++                }
++                return RequestInterceptor.InterceptionResponse.Deny
++            }
++        }
++
+         val services = context.components.services
+         return listOf(
+                 services.appLinksInterceptor,
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
+index a1b93d90cd..476e0423f4 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
+@@ -272,6 +272,9 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
+             setupEarlyMain()
+             setupPostMegazord()
+ 
++            // Nexa: services that replace Mozilla's (dangerous-site list; see org.mozilla.fenix.nexa).
++            org.mozilla.fenix.nexa.Nexa.init(applicationContext)
++
+             // [TIMER] Record the end of the `PerfStartup.applicationOnCreate` metric. Note that
+             // glean will queue this if the backend is still starting up.
+             val stop = SystemClock.elapsedRealtimeNanos()
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt
+new file mode 100644
+index 0000000000..db8557f9f7
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt
+@@ -0,0 +1,75 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import java.net.URI
++
++/** Host and "site" (registrable domain) helpers, without Android classes so they can be unit-tested. */
++object Hosts {
++    /** Second-level labels that belong to the public suffix (an approximation of the Public Suffix List). */
++    private val SECOND_LEVEL = setOf(
++        "co", "com", "net", "org", "gov", "ac", "edu", "nic", "res", "gen", "firm", "ind", "mil", "ltd", "plc", "nhs", "sch",
++    )
++
++    /** Lower-case host of an http(s) URL, or null. */
++    fun hostOf(url: String?): String? {
++        if (url.isNullOrBlank()) return null
++        return try {
++            val u = URI(url.trim())
++            if (u.scheme?.lowercase() !in setOf("http", "https")) null else u.host?.lowercase()?.trimEnd('.')
++        } catch (_: Exception) {
++            null
++        }
++    }
++
++    /** "https://host" (with a non-default port) of an http(s) URL. */
++    fun originOf(url: String?): String? {
++        return try {
++            val u = URI(url?.trim() ?: return null)
++            val scheme = u.scheme?.lowercase() ?: return null
++            if (scheme != "http" && scheme != "https") return null
++            val host = u.host?.lowercase() ?: return null
++            val port = if (u.port == -1 || (scheme == "https" && u.port == 443) || (scheme == "http" && u.port == 80)) "" else ":${u.port}"
++            "$scheme://$host$port"
++        } catch (_: Exception) {
++            null
++        }
++    }
++
++    /** Key for per-site settings: the host without a leading "www.". */
++    fun siteKey(host: String?): String? = host?.lowercase()?.removePrefix("www.")?.takeIf { it.isNotBlank() }
++
++    /** Registrable domain ("eTLD+1"): news.example.co.in -> example.co.in, a.b.example.com -> example.com. */
++    fun site(host: String?): String? {
++        val h = host?.lowercase()?.trimEnd('.') ?: return null
++        if (isIp(h)) return h
++        val labels = h.split('.').filter { it.isNotEmpty() }
++        if (labels.size <= 2) return labels.joinToString(".")
++        val take = if (labels[labels.size - 2] in SECOND_LEVEL && labels.last().length == 2) 3 else 2
++        return labels.takeLast(take).joinToString(".")
++    }
++
++    fun sameSite(a: String?, b: String?): Boolean = a != null && b != null && site(a) == site(b)
++
++    /** The host and its parent domains, most specific first, down to the registrable domain. */
++    fun withParents(host: String): List<String> {
++        val h = host.lowercase().trimEnd('.')
++        if (isIp(h)) return listOf(h)
++        val labels = h.split('.')
++        val stop = site(h)?.split('.')?.size ?: 2
++        val out = mutableListOf<String>()
++        var i = 0
++        while (labels.size - i >= stop && out.size < 6) {
++            out.add(labels.subList(i, labels.size).joinToString("."))
++            i++
++        }
++        return out
++    }
++
++    /** True when host is domain or one of its subdomains. */
++    fun matchesDomain(host: String, domain: String): Boolean = host == domain || host.endsWith(".$domain")
++
++    private fun isIp(h: String) = Regex("^\\d{1,3}(\\.\\d{1,3}){3}$").matches(h) || h.contains(':')
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
+new file mode 100644
+index 0000000000..e040525e9f
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
+@@ -0,0 +1,18 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++
++/** Nexa services in this browser; started once in the main process by FenixApplication. */
++object Nexa {
++    @Volatile private var started = false
++
++    fun init(context: Context) {
++        if (started) return
++        started = true
++        NexaSafety.init(context.applicationContext)
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt
+new file mode 100644
+index 0000000000..2009184643
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt
+@@ -0,0 +1,94 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import org.json.JSONObject
++import org.mozilla.fenix.BuildConfig
++
++/** Requests to Nexa's servers (search.nexamail.in). Ported from Nexa Browser 1.1. */
++object NexaApi {
++    const val BASE: String = "https://search.nexamail.in"
++
++    class Reply(val code: Int, val body: String, val headers: Map<String, String> = emptyMap()) {
++        val ok get() = code in 200..299
++        fun json(): JSONObject? = try {
++            JSONObject(body)
++        } catch (_: Exception) {
++            null
++        }
++    }
++
++    fun request(
++        method: String,
++        url: String,
++        body: String? = null,
++        contentType: String = "application/json",
++        bearer: String? = null,
++        timeoutMs: Int = 15_000,
++        headers: Map<String, String> = emptyMap(),
++        maxBytes: Int = 4_000_000,
++    ): Reply {
++        var conn: java.net.HttpURLConnection? = null
++        return try {
++            conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
++                requestMethod = method
++                connectTimeout = timeoutMs
++                readTimeout = timeoutMs
++                instanceFollowRedirects = false
++                useCaches = false
++                setRequestProperty("User-Agent", "NexaBrowser/${BuildConfig.VERSION_NAME} (Android)")
++                setRequestProperty("Accept", "application/json")
++                bearer?.let { setRequestProperty("Authorization", "Bearer $it") }
++                headers.forEach { (k, v) -> setRequestProperty(k, v) }
++                if (body != null) {
++                    doOutput = true
++                    setRequestProperty("Content-Type", contentType)
++                    outputStream.use { it.write(body.toByteArray()) }
++                }
++            }
++            val code = conn.responseCode
++            val stream = if (code >= 400) conn.errorStream else conn.inputStream
++            val bytes = stream?.use { readCapped(it, maxBytes) } ?: ByteArray(0)
++            val h = conn.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }.mapValues { it.value.firstOrNull() ?: "" }
++            Reply(code, String(bytes), h)
++        } catch (e: Exception) {
++            Reply(-1, e.message ?: "network error")
++        } finally {
++            conn?.disconnect()
++        }
++    }
++
++    fun bytes(url: String, etag: String? = null, timeoutMs: Int = 30_000, maxBytes: Int = 8_000_000): Triple<Int, ByteArray?, String?> {
++        var conn: java.net.HttpURLConnection? = null
++        return try {
++            conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
++                connectTimeout = timeoutMs
++                readTimeout = timeoutMs
++                instanceFollowRedirects = false
++                setRequestProperty("User-Agent", "NexaBrowser/${BuildConfig.VERSION_NAME} (Android)")
++                etag?.let { setRequestProperty("If-None-Match", it) }
++            }
++            val code = conn.responseCode
++            if (code != 200) return Triple(code, null, null)
++            Triple(code, conn.inputStream.use { readCapped(it, maxBytes) }, conn.getHeaderField("ETag"))
++        } catch (_: Exception) {
++            Triple(-1, null, null)
++        } finally {
++            conn?.disconnect()
++        }
++    }
++
++    private fun readCapped(input: java.io.InputStream, max: Int): ByteArray {
++        val out = java.io.ByteArrayOutputStream()
++        val buf = ByteArray(16 * 1024)
++        while (true) {
++            val n = input.read(buf)
++            if (n < 0) break
++            out.write(buf, 0, n)
++            if (out.size() > max) throw java.io.IOException("response too large")
++        }
++        return out.toByteArray()
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt
+new file mode 100644
+index 0000000000..56c4b04134
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt
+@@ -0,0 +1,102 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import java.io.File
++import java.util.concurrent.ConcurrentHashMap
++import java.util.concurrent.Executors
++
++/**
++ * Nexa's dangerous-site list (same list and protocol as Nexa Browser 1.1). The phone keeps 4-byte
++ * prefixes of SHA-256(host) from search.nexamail.in; only when a host's prefix is on the list is the
++ * server asked for the full hashes of that prefix, so the sites a person opens never leave the phone.
++ * This is in addition to Gecko's own protections; Google Safe Browsing is not used.
++ */
++object NexaSafety {
++    private const val REFRESH_MS = 12 * 60 * 60 * 1000L
++    private const val CLEARED_MS = 60 * 60 * 1000L
++    private val io = Executors.newSingleThreadExecutor()
++    private val main = Handler(Looper.getMainLooper())
++    private val checked = ConcurrentHashMap<String, Pair<Long, List<Pair<String, String>>>>()
++    private val cleared = ConcurrentHashMap<String, Long>()
++    private val pending = ConcurrentHashMap<String, Boolean>()
++    @Volatile private var prefixes = SafetyPrefixes(IntArray(0))
++    @Volatile private var dir: File? = null
++
++    /** Loads the stored list, and refreshes it from the server when it is older than 12 hours. */
++    fun init(context: Context) {
++        if (dir != null) return
++        dir = context.filesDir
++        io.execute {
++            val f = file() ?: return@execute
++            if (f.exists()) prefixes = SafetyPrefixes.fromBytes(f.readBytes())
++            if (!f.exists() || System.currentTimeMillis() - f.lastModified() > REFRESH_MS) refresh()
++        }
++    }
++
++    private fun file(): File? = dir?.let { File(it, "nexa-safety-prefixes.bin") }
++    private fun etagFile(): File? = dir?.let { File(it, "nexa-safety-prefixes.etag") }
++
++    private fun refresh() {
++        val f = file() ?: return
++        val etag = etagFile()?.takeIf { it.exists() }?.readText()
++        val (code, bytes, newEtag) = NexaApi.bytes("${NexaApi.BASE}/api/browser/v1/safety/prefixes", etag)
++        if (code == 304) f.setLastModified(System.currentTimeMillis())
++        if (code == 200 && bytes != null && bytes.isNotEmpty() && bytes.size % 4 == 0) {
++            val tmp = File(f.path + ".tmp")
++            tmp.writeBytes(bytes)
++            tmp.renameTo(f)
++            newEtag?.let { etagFile()?.writeText(it) }
++            prefixes = SafetyPrefixes.fromBytes(bytes)
++        }
++    }
++
++    /** True when [host] must be checked with the server before it loads (rare: its prefix is on the list). */
++    fun needsCheck(host: String): Boolean {
++        val until = cleared[host]
++        if (until != null && until > System.currentTimeMillis()) return false
++        return prefixes.candidates(host).isNotEmpty()
++    }
++
++    /** Asks the server about [host]; [done] runs on the main thread with "malware", "phishing" or null. */
++    fun check(host: String, done: (String?) -> Unit) {
++        if (pending.putIfAbsent(host, true) != null) return
++        val cands = prefixes.candidates(host)
++        io.execute {
++            var kind: String? = null
++            var answered = true
++            for ((_, prefix, full) in cands) {
++                val now = System.currentTimeMillis()
++                val cached = checked[prefix]?.takeIf { now - it.first < CLEARED_MS }?.second
++                val list = cached ?: run {
++                    val r = NexaApi.request("GET", "${NexaApi.BASE}/api/browser/v1/safety/check?p=$prefix", timeoutMs = 6000)
++                    val arr = r.json()?.optJSONArray("matches")
++                    if (arr == null) {
++                        answered = false
++                        return@run null
++                    }
++                    val l = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }
++                        .map { it.optString("hash") to it.optString("kind") }
++                    checked[prefix] = now to l
++                    l
++                } ?: continue
++                list.firstOrNull { it.first == full }?.let { kind = it.second }
++                if (kind != null) break
++            }
++            // No answer (offline): let the page load rather than block the web; it is checked again next time.
++            if (kind == null) cleared[host] = System.currentTimeMillis() + if (answered) CLEARED_MS else 0L
++            pending.remove(host)
++            main.post { done(kind) }
++        }
++    }
++
++    /** The person chose "continue anyway" on the warning page. */
++    fun allowOnce(host: String) {
++        cleared[host] = System.currentTimeMillis() + CLEARED_MS
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
+new file mode 100644
+index 0000000000..56dfaa6c2c
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
+@@ -0,0 +1,59 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import java.security.MessageDigest
++
++/**
++ * Dangerous-site check on the phone. The list holds 4-byte prefixes of SHA-256(host) (downloaded from
++ * search.nexamail.in, from free malware and phishing lists). A page's host and parent domains are hashed
++ * here; only when a prefix is on the list is the server asked for the full hashes of that prefix, so
++ * which site was opened never leaves the phone.
++ */
++class SafetyPrefixes(private val prefixes: IntArray) {
++    val size: Int get() = prefixes.size
++
++    /** The (host, prefix hex, full 16-byte hash hex) candidates whose prefix is on the list. */
++    fun candidates(host: String): List<Triple<String, String, String>> {
++        if (prefixes.isEmpty()) return emptyList()
++        val out = mutableListOf<Triple<String, String, String>>()
++        for (h in Hosts.withParents(host)) {
++            val d = sha256(h)
++            val p = ((d[0].toInt() and 0xff) shl 24) or ((d[1].toInt() and 0xff) shl 16) or ((d[2].toInt() and 0xff) shl 8) or (d[3].toInt() and 0xff)
++            if (contains(p)) out.add(Triple(h, hex(d, 4), hex(d, 16)))
++        }
++        return out
++    }
++
++    private fun contains(p: Int): Boolean {
++        var lo = 0
++        var hi = prefixes.size - 1
++        while (lo <= hi) {
++            val mid = (lo + hi) ushr 1
++            val c = Integer.compareUnsigned(prefixes[mid], p)
++            if (c == 0) return true
++            if (c < 0) lo = mid + 1 else hi = mid - 1
++        }
++        return false
++    }
++
++    companion object {
++        fun sha256(s: String): ByteArray = MessageDigest.getInstance("SHA-256").digest(s.toByteArray())
++
++        fun hex(b: ByteArray, n: Int): String = buildString { for (i in 0 until n) append(String.format("%02x", b[i])) }
++
++        /** From the server's file: sorted big-endian 4-byte prefixes. */
++        fun fromBytes(bytes: ByteArray): SafetyPrefixes {
++            val n = bytes.size / 4
++            val arr = IntArray(n)
++            for (i in 0 until n) {
++                val o = i * 4
++                arr[i] = ((bytes[o].toInt() and 0xff) shl 24) or ((bytes[o + 1].toInt() and 0xff) shl 16) or
++                    ((bytes[o + 2].toInt() and 0xff) shl 8) or (bytes[o + 3].toInt() and 0xff)
++            }
++            return SafetyPrefixes(arr)
++        }
++    }
++}
+-- 
+2.43.0
+

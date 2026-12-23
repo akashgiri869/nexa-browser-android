@@ -1,0 +1,125 @@
+From 9c236200086c11fbc3e0ff1d2187fa80bf864da7 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 16:57:05 +0000
+Subject: [PATCH 5/9] Nexa features (2): Nexa Search default in every region,
+ with autocomplete from search.nexamail.in
+
+Nexa (https://search.nexamail.in/?q=) is the first engine and the region default; suggestions come
+from /api/suggest ({"suggestions": [...]}) through a parser for that shape. Other engines stay
+available. No Mozilla location service is used (no MLS token: region lookup is offline).
+---
+ .../search/middleware/SearchMiddleware.kt     |  8 ++-
+ .../feature/search/nexa/NexaSearchEngine.kt   | 60 +++++++++++++++++++
+ .../feature/search/suggestions/Parser.kt      |  2 +
+ 3 files changed, 67 insertions(+), 3 deletions(-)
+ create mode 100644 mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
+
+diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
+index ed72a1204b..8dd8f20d22 100644
+--- a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
++++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
+@@ -284,9 +284,11 @@ class SearchMiddleware(
+         userChoice: MetadataStorage.UserChoice?,
+         userPrivateChoice: MetadataStorage.UserChoice?,
+     ): SearchAction.SetSearchEnginesAction {
++        // Nexa: Nexa Search is the first engine and the default in every region (people can choose another).
++        val nexa = mozilla.components.feature.search.nexa.NexaSearchEngine.engine
+         return SearchAction.SetSearchEnginesAction(
+-            regionSearchEngines = filteredRegionSearchEngines,
+-            regionDefaultSearchEngineId = regionBundle.defaultSearchEngineId,
++            regionSearchEngines = listOf(nexa) + filteredRegionSearchEngines.filter { it.id != nexa.id },
++            regionDefaultSearchEngineId = nexa.id,
+             userSelectedSearchEngineId = userChoice?.searchEngineId,
+             userSelectedSearchEngineName = userChoice?.searchEngineName,
+             userSelectedPrivateSearchEngineId = userPrivateChoice?.searchEngineId,
+@@ -296,7 +298,7 @@ class SearchMiddleware(
+             disabledSearchEngineIds = disabledSearchEngineIds,
+             additionalSearchEngines = additionalSearchEngines,
+             additionalAvailableSearchEngines = additionalAvailableSearchEngines,
+-            regionSearchEnginesOrder = regionSearchEngineIds,
++            regionSearchEnginesOrder = listOf(nexa.id) + regionSearchEngineIds.filter { it != nexa.id },
+             searchEnginesConfigurationId = regionBundle.searchEnvironmentId,
+         )
+     }
+diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
+new file mode 100644
+index 0000000000..82d137a9b5
+--- /dev/null
++++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
+@@ -0,0 +1,60 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package mozilla.components.feature.search.nexa
++
++import android.graphics.Bitmap
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.graphics.Path
++import android.graphics.RectF
++import mozilla.components.browser.state.search.SearchEngine
++
++/** Nexa Search (search.nexamail.in): the default search engine of Nexa Browser, with autocomplete. */
++object NexaSearchEngine {
++    const val ID = "nexa"
++    const val NAME = "Nexa"
++
++    val engine: SearchEngine by lazy {
++        SearchEngine(
++            id = ID,
++            name = NAME,
++            icon = icon(),
++            inputEncoding = "UTF-8",
++            type = SearchEngine.Type.BUNDLED,
++            resultUrls = listOf("https://search.nexamail.in/?q={searchTerms}"),
++            suggestUrl = "https://search.nexamail.in/api/suggest?q={searchTerms}",
++            isGeneral = true,
++        )
++    }
++
++    /** The Nexa "N" mark on its dark tile, drawn in code (64 x 64 px). */
++    private fun icon(): Bitmap {
++        val size = 64f
++        val bmp = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
++        val c = Canvas(bmp)
++        val p = Paint(Paint.ANTI_ALIAS_FLAG)
++        p.color = Color.parseColor("#0B0F1A")
++        c.drawRoundRect(RectF(0f, 0f, size, size), 14f, 14f, p)
++        p.color = Color.WHITE
++        c.drawRect(14f, 14f, 21.5f, 50f, p)
++        c.drawPath(
++            Path().apply {
++                moveTo(14f, 14f)
++                lineTo(22.2f, 14f)
++                lineTo(42.5f, 41.5f)
++                lineTo(42.5f, 50f)
++                lineTo(41.8f, 50f)
++                close()
++            },
++            p,
++        )
++        p.color = Color.parseColor("#F97316")
++        c.drawRect(42.5f, 14f, 50f, 23.6f, p)
++        p.color = Color.parseColor("#3B82F6")
++        c.drawRect(42.5f, 24f, 50f, 50f, p)
++        return bmp
++    }
++}
+diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
+index 6921e8cb2e..d3a3f6123f 100644
+--- a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
++++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
+@@ -52,6 +52,8 @@ internal val qwantResponseParser = buildQwantParser()
+ internal fun selectResponseParser(searchEngine: SearchEngine): ResponseParser =
+     when (searchEngine.name) {
+         "Azerdict" -> azerdictResponseParser
++        // Nexa: search.nexamail.in/api/suggest answers {"suggestions": [...]} (the same shape as Azerdict)
++        "Nexa" -> azerdictResponseParser
+         "다음지도" -> daumResponseParser
+         "Qwant" -> qwantResponseParser
+         else -> defaultResponseParser
+-- 
+2.43.0
+

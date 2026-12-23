@@ -1,0 +1,157 @@
+From 8c786a1324ec7b4b86f01428c1e62ad27dff9032 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 17:09:04 +0000
+Subject: [PATCH 9/9] Nexa releases: own updater (latest.json, per-ABI APK) and
+ version name from -PnexaVersionName
+
+---
+ mobile/android/fenix/app/build.gradle         |  7 +-
+ .../java/org/mozilla/fenix/HomeActivity.kt    |  1 +
+ .../org/mozilla/fenix/nexa/NexaUpdater.kt     | 90 +++++++++++++++++++
+ .../app/src/main/res/values/nexa_strings.xml  |  4 +
+ 4 files changed, 100 insertions(+), 2 deletions(-)
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
+
+diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
+index 4c96073267..bf468d1185 100644
+--- a/mobile/android/fenix/app/build.gradle
++++ b/mobile/android/fenix/app/build.gradle
+@@ -304,9 +304,12 @@ androidComponents {
+             // The Google Play Store does not allow multiple APKs for the same app that all have the
+             // same version code. Therefore we need to have different version codes for our ARM and x86
+             // builds.
+-            def versionName = buildType == 'nightly' ?
++            // Nexa: our own version name (-PnexaVersionName=2.0.0); the version code stays Mozilla's
++            // build-time scheme (per ABI, always higher than Nexa Browser 1.x's 2).
++            def versionName = project.hasProperty("nexaVersionName") ? project.property("nexaVersionName").toString() :
++                    (buildType == 'nightly' ?
+                     "${Config.nightlyVersionName(project)}" :
+-                    "${Config.releaseVersionName(project)}"
++                    "${Config.releaseVersionName(project)}")
+             project.logger.debug("versionName override: $versionName")
+ 
+             variant.outputs.each { output ->
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
+index 9da31d94c9..62bbe0c488 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
+@@ -860,6 +860,7 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
+         super.onResume()
+         // Nexa: sync when the browser comes back and the last sync is over 5 minutes old.
+         org.mozilla.fenix.nexa.Nexa.account(this).syncIfStale()
++        org.mozilla.fenix.nexa.NexaUpdater.maybeCheck(this)
+ 
+         // Diagnostic breadcrumb for "Display already aquired" crash:
+         // https://github.com/mozilla-mobile/android-components/issues/7960
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
+new file mode 100644
+index 0000000000..3f6785603f
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
+@@ -0,0 +1,90 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.app.Activity
++import android.content.Intent
++import android.net.Uri
++import android.os.Build
++import android.os.Handler
++import android.os.Looper
++import androidx.appcompat.app.AlertDialog
++import org.json.JSONObject
++import org.mozilla.fenix.BuildConfig
++import org.mozilla.fenix.R
++import java.net.HttpURLConnection
++import java.net.URL
++
++/**
++ * Updates outside an app store: reads releases.nexamail.in/nexa-browser/android/latest.json every 12 hours.
++ * Nexa Browser 1.x reads its top-level downloadUrl (the universal APK); 2.x reads "abis" and takes the APK
++ * built for this phone's processor (arm64-v8a, armeabi-v7a or x86_64). Only https links on
++ * releases.nexamail.in are accepted; Android itself checks that the new APK has the same signing key.
++ */
++object NexaUpdater {
++    const val MANIFEST_URL = "https://releases.nexamail.in/nexa-browser/android/latest.json"
++    private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
++    private const val TIMEOUT_MS = 8000
++    private const val MAX_BYTES = 64_000
++
++    data class Update(val versionName: String, val versionCode: Int, val url: String, val sha256: String)
++
++    /** The update for this phone in [manifest], or null (pure, unit-testable). */
++    fun pick(manifest: JSONObject, abis: List<String>, currentVersionCode: Int): Update? {
++        val name = manifest.optString("versionName", manifest.optString("version"))
++        val perAbi = manifest.optJSONObject("abis")
++        val entry = abis.firstNotNullOfOrNull { perAbi?.optJSONObject(it) } ?: perAbi?.optJSONObject("universal")
++        val u = if (entry != null) {
++            Update(name, entry.optInt("versionCode"), entry.optString("url"), entry.optString("sha256"))
++        } else {
++            Update(name, manifest.optInt("versionCode"), manifest.optString("downloadUrl"), manifest.optString("sha256"))
++        }
++        val uri = Uri.parse(u.url)
++        if (uri.scheme != "https" || uri.host != "releases.nexamail.in") return null
++        return u.takeIf { it.versionCode > currentVersionCode }
++    }
++
++    fun maybeCheck(activity: Activity) {
++        val store = NexaStore(activity)
++        val now = System.currentTimeMillis()
++        val last = store.string("nexa2_update_check")?.toLongOrNull() ?: 0
++        if (now - last < CHECK_EVERY_MS) return
++        store.setString("nexa2_update_check", now.toString())
++        Thread {
++            val update = try {
++                fetch()?.let { pick(it, Build.SUPPORTED_ABIS.toList(), BuildConfig.VERSION_CODE) }
++            } catch (_: Exception) {
++                null
++            }
++            if (update != null) {
++                Handler(Looper.getMainLooper()).post {
++                    if (activity.isFinishing || activity.isDestroyed) return@post
++                    AlertDialog.Builder(activity)
++                        .setTitle(R.string.nexa_update_title)
++                        .setMessage(activity.getString(R.string.nexa_update_message, update.versionName))
++                        .setPositiveButton(R.string.nexa_update_download) { _, _ ->
++                            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(update.url)).setPackage(activity.packageName))
++                        }
++                        .setNegativeButton(R.string.nexa_update_later, null)
++                        .show()
++                }
++            }
++        }.start()
++    }
++
++    private fun fetch(): JSONObject? {
++        val conn = URL(MANIFEST_URL).openConnection() as HttpURLConnection
++        return try {
++            conn.connectTimeout = TIMEOUT_MS
++            conn.readTimeout = TIMEOUT_MS
++            conn.instanceFollowRedirects = false
++            conn.setRequestProperty("Accept", "application/json")
++            if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
++            JSONObject(conn.inputStream.bufferedReader().use { it.readText().take(MAX_BYTES) })
++        } finally {
++            conn.disconnect()
++        }
++    }
++}
+diff --git a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
+index 0d2b0ef573..8cdd1d5267 100644
+--- a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
++++ b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
+@@ -34,4 +34,8 @@
+     <string name="nexa_cancel">Cancel</string>
+     <string name="nexa_import_done">Your bookmarks, history and passwords from Nexa Browser 1.x are here.</string>
+     <string name="nexa_import_cookies_note">Websites will ask you to sign in again once: the new browser engine cannot read the old one\'s cookies.</string>
++    <string name="nexa_update_title">Update available</string>
++    <string name="nexa_update_message">Nexa Browser %1$s is ready. Download it, then open the file to install.</string>
++    <string name="nexa_update_download">Download</string>
++    <string name="nexa_update_later">Later</string>
+ </resources>
+-- 
+2.43.0
+

@@ -1,0 +1,175 @@
+From 15d27d4d2af00c70109ed3658fc6041c903490dc Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 16:58:39 +0000
+Subject: [PATCH 6/9] Nexa features (3): Nexa Lens instead of Google Lens; Lens
+ and voice buttons with every engine
+
+The camera/picture button sends the picture to search.nexamail.in/api/lens (JSON, no cookies) and
+opens a Nexa search for what it recognised. Lens shows for any search engine in the address bar and
+the search widget. Voice search is Fenix's own (Android speech recogniser).
+---
+ .../fenix/components/LensImageUploader.kt     | 65 ++++++++++---------
+ .../search/BrowserToolbarSearchMiddleware.kt  |  3 +-
+ .../java/org/mozilla/fenix/utils/Settings.kt  |  9 ++-
+ .../fenix/widget/SearchWidgetIntents.kt       |  3 +-
+ 4 files changed, 44 insertions(+), 36 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
+index 7227f92e69..7db2f58317 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
+@@ -87,53 +87,40 @@ class LensImageUploader(
+      */
+     private fun uploadBitmap(bitmap: Bitmap, isPrivate: Boolean, recycleSource: Boolean): UploadResult {
+         val scaled = scaleBitmap(bitmap)
+-        val scaledWidth = scaled.width
+-        val scaledHeight = scaled.height
+ 
+         val jpegData = compressToJpeg(scaled)
+ 
+         if (scaled !== bitmap) scaled.recycle()
+         if (recycleSource) bitmap.recycle()
+ 
+-        val uploadUrl = "$UPLOAD_ENDPOINT?${commonParams()}&ep=$EP_BY_BYTES"
+-
+-        val boundary = "----LensBoundary${System.nanoTime()}"
+-
+-        val bodyStream = ByteArrayOutputStream()
+-        bodyStream.write("--$boundary\r\n".toByteArray())
+-        bodyStream.write(
+-            "Content-Disposition: form-data; name=\"encoded_image\"; filename=\"image.jpg\"\r\n".toByteArray()
+-        )
+-        bodyStream.write("Content-Type: image/jpeg\r\n\r\n".toByteArray())
+-        bodyStream.write(jpegData)
+-        bodyStream.write("\r\n".toByteArray())
+-        bodyStream.write("--$boundary\r\n".toByteArray())
+-        bodyStream.write("Content-Disposition: form-data; name=\"processed_image_dimensions\"\r\n\r\n".toByteArray())
+-        bodyStream.write("$scaledWidth,$scaledHeight\r\n".toByteArray())
+-        bodyStream.write("--$boundary--\r\n".toByteArray())
+-        val bodyBytes = bodyStream.toByteArray()
+-
++        // Nexa: the picture goes to Nexa Lens (search.nexamail.in/api/lens), not Google. Nexa Lens says what it
++        // shows; the result is a Nexa search for that (suggested query, subject, or the text it read).
++        val body =
++            org.json.JSONObject()
++                .put("imageBase64", android.util.Base64.encodeToString(jpegData, android.util.Base64.NO_WRAP))
++                .put("mimeType", "image/jpeg")
++                .toString()
+         val request =
+             Request(
+-                url = uploadUrl,
++                url = NEXA_LENS_ENDPOINT,
+                 method = Request.Method.POST,
+                 headers =
+                     MutableHeaders(
+-                        "Content-Type" to "multipart/form-data; boundary=$boundary",
++                        "Content-Type" to "application/json",
++                        "Accept" to "application/json",
+                         "User-Agent" to userAgent,
+                     ),
+-                body = Request.Body(ByteArrayInputStream(bodyBytes)),
+-                cookiePolicy = Request.CookiePolicy.INCLUDE,
++                body = Request.Body(ByteArrayInputStream(body.toByteArray())),
++                cookiePolicy = Request.CookiePolicy.OMIT,
+                 private = isPrivate,
+                 connectTimeout = Pair(CONNECT_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS),
+-                readTimeout = Pair(READ_TIMEOUT_MS.toLong(), TimeUnit.MILLISECONDS),
+-                useCaches = true,
++                readTimeout = Pair(NEXA_LENS_READ_TIMEOUT_MS, TimeUnit.MILLISECONDS),
++                useCaches = false,
+             )
+-
+         return client.fetch(request).use { response ->
+             val resultUrl =
+-                if (response.status in SUCCESS_RANGE && response.url != uploadUrl) {
+-                    response.url
++                if (response.status in SUCCESS_RANGE) {
++                    nexaResultUrl(response.body.string())
+                 } else {
+                     null
+                 }
+@@ -141,6 +128,22 @@ class LensImageUploader(
+         }
+     }
+ 
++    /** The Nexa search URL for what Nexa Lens recognised, or null when it recognised nothing. */
++    @VisibleForTesting
++    internal fun nexaResultUrl(json: String): String? {
++        val j = try {
++            org.json.JSONObject(json)
++        } catch (_: org.json.JSONException) {
++            return null
++        }
++        val first = j.optJSONArray("suggestedQueries")?.optString(0).orEmpty()
++        val query =
++            listOf(first, j.optString("subject"), j.optString("extractedText").take(NEXA_LENS_MAX_TEXT))
++                .map { it.trim() }
++                .firstOrNull { it.isNotEmpty() } ?: return null
++        return "https://search.nexamail.in/?q=" + android.net.Uri.encode(query)
++    }
++
+     @VisibleForTesting
+     internal fun decodeBitmap(uri: Uri): Bitmap? {
+         val bitmap = decodeSampledBitmap(uri) ?: return null
+@@ -310,6 +313,10 @@ class LensImageUploader(
+     }
+ 
+     companion object {
++        private const val NEXA_LENS_ENDPOINT = "https://search.nexamail.in/api/lens"
++        private const val NEXA_LENS_READ_TIMEOUT_MS = 45_000L
++        private const val NEXA_LENS_MAX_TEXT = 100
++
+         @VisibleForTesting internal const val UPLOAD_ENDPOINT = "https://lens.google.com/upload"
+ 
+         // Entry-point identifier assigned to Mozilla by Google for attribution.
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
+index 665f1ef6bc..358fcf044f 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
+@@ -561,7 +561,8 @@ class BrowserToolbarSearchMiddleware(
+     private fun buildCameraAction(selectedSearchEngine: SearchEngine?): ActionButtonRes {
+         val isLensEnabled = settings.googleLensIntegrationEnabled && settings.googleLensIntegrationUserEnabled
+ 
+-        if (!isLensEnabled || browsingModeManager.mode.isPrivate || !selectedSearchEngine.isGoogleSearchEngine()) {
++        // Nexa: Nexa Lens works whatever the search engine is (the picture goes to Nexa, not Google).
++        if (!isLensEnabled || browsingModeManager.mode.isPrivate || selectedSearchEngine == null) {
+             return ActionButtonRes(
+                 drawableResId = iconsR.drawable.mozac_ic_qr_code_24,
+                 contentDescription = qrR.string.mozac_feature_qr_scanner,
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index ba921a7b98..e7bc30946a 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -3378,11 +3378,10 @@ class Settings(
+             default = true,
+         )
+ 
+-    var googleLensIntegrationEnabled by
+-        booleanPreference(
+-            key = appContext.getPreferenceKey(R.string.pref_key_google_lens_integration),
+-            default = { FxNimbus.features.googleLensIntegration.value().enabled },
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    var googleLensIntegrationEnabled: Boolean
++        get() = true
++        set(_) {}
+ 
+     /**
+      * User preference (local only) controlling whether the Google Lens integration is active when
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
+index 26f3977e52..2ee2f0fbfb 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
+@@ -76,7 +76,8 @@ internal object SearchWidgetIntents {
+         selectedSearchEngine: SearchEngine? =
+             context.components.core.store.state.search.selectedOrDefaultSearchEngine(private = false),
+     ): Intent? {
+-        if (!isLensEnabled || !selectedSearchEngine.isGoogleSearchEngine()) {
++        // Nexa: the widget's Lens button uses Nexa Lens with every search engine.
++        if (!isLensEnabled || selectedSearchEngine == null) {
+             return null
+         }
+ 
+-- 
+2.43.0
+

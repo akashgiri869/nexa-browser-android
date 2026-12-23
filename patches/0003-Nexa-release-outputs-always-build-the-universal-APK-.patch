@@ -1,0 +1,29 @@
+From cde77d2e0190c057f7b4203b5a766eeeb35468c4 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 16:53:05 +0000
+Subject: [PATCH 3/9] Nexa release outputs: always build the universal APK next
+ to the per-ABI APKs
+
+---
+ mobile/android/fenix/app/build.gradle | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
+index fe9668484a..4c96073267 100644
+--- a/mobile/android/fenix/app/build.gradle
++++ b/mobile/android/fenix/app/build.gradle
+@@ -248,9 +248,8 @@ android {
+                 include "arm64-v8a"
+             } else {
+                 include "armeabi-v7a", "arm64-v8a", "x86_64"
+-                if (gradle.mozconfig.substs.MOZILLA_OFFICIAL || System.getenv("MOZ_BUILD_CONFIG_LINT") == "1") {
+-                    universalApk true
+-                }
++                // Nexa: always a universal APK too (Nexa Browser 1.x updates to it, whatever the phone's ABI).
++                universalApk true
+             }
+         }
+     }
+-- 
+2.43.0
+

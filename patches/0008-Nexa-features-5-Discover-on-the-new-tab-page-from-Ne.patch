@@ -1,0 +1,164 @@
+From aa8bc7fdd7d479d81cc4fd0ed86f8ed8e70e2462 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 17:08:07 +0000
+Subject: [PATCH 8/9] Nexa features (5): Discover on the new-tab page from
+ Nexa, not Pocket/Merino
+
+The home screen's stories section reads search.nexamail.in/api/browser/v1/discover?lang=<language>
+(the same feed as Nexa Browser 1.1) in every language; story images load from the publisher, never
+through Mozilla's image CDN; sponsored stories stay off. The new-tab page shows the Nexa logo
+(rebrand) with shortcuts, recent tabs and Discover.
+---
+ .../MerinoContentRecommendationsProvider.kt   | 79 ++++++++++++-------
+ .../utils/ContentRecommendationsImageUrl.kt   |  3 +-
+ .../ContentRecommendationsFeatureHelper.kt    |  7 +-
+ .../java/org/mozilla/fenix/utils/Settings.kt  |  9 ++-
+ 4 files changed, 61 insertions(+), 37 deletions(-)
+
+diff --git a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
+index ab8a20845e..1cf76b3369 100644
+--- a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
++++ b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
+@@ -46,42 +46,63 @@ internal class MerinoContentRecommendationsProvider(
+      *
+      * @return a [PocketResponse.Success] with the content recommendations or a [PocketResponse.Failure] on error.
+      */
++    /**
++     * Nexa: the stories come from Nexa Discover (search.nexamail.in/api/browser/v1/discover), not from Mozilla's
++     * Merino service. The request carries only the language.
++     */
+     @WorkerThread
+     override fun getContentRecommendations(): PocketResponse<ContentRecommendationsResponse> {
+-        val locale = config.locale.toCuratedRecommendationLocale()
+-
+-        if (locale == null) {
+-            logger.debug("Unsupported content recommendations locale: ${config.locale.toLanguageTag()}")
+-            return PocketResponse.wrap(null)
+-        }
+-
++        val lang = config.locale.language.ifBlank { "en" }
+         val response =
+             try {
+-                client
+-                    .getCuratedRecommendations(
+-                        request =
+-                            CuratedRecommendationsRequest(
+-                                locale = locale,
+-                                region = config.region.takeIf { it.isNotBlank() },
+-                                count = config.count,
+-                                topics = config.topics.takeIf { it.isNotEmpty() },
+-                            )
+-                    )
+-                    .toContentRecommendationsResponse()
+-            } catch (e: CuratedRecommendationsApiException) {
+-                val message = "MerinoContentRecommendationsProvider - Failed to fetch the content recommendations"
+-                logger.error(message = message, throwable = e)
+-                crashReporter?.recordCrashBreadcrumb(Breadcrumb(message = message))
+-
+-                // Only report the unexpected errors to avoid reports of network-level failure (e.g. connection
+-                // timeout, offline).
+-                if (e is CuratedRecommendationsApiException.Other) {
+-                    crashReporter?.submitCaughtException(e)
++                val conn = java.net.URL("https://search.nexamail.in/api/browser/v1/discover?lang=" + java.net.URLEncoder.encode(lang, "UTF-8"))
++                    .openConnection() as java.net.HttpURLConnection
++                conn.connectTimeout = NEXA_TIMEOUT_MS
++                conn.readTimeout = NEXA_TIMEOUT_MS
++                conn.setRequestProperty("Accept", "application/json")
++                conn.setRequestProperty("User-Agent", config.userAgent)
++                val body = try {
++                    if (conn.responseCode == java.net.HttpURLConnection.HTTP_OK) conn.inputStream.bufferedReader().use { it.readText() } else null
++                } finally {
++                    conn.disconnect()
+                 }
+-
++                body?.let { parseNexaDiscover(it, config.count) }
++            } catch (e: java.io.IOException) {
++                logger.error(message = "Nexa Discover: could not fetch the stories", throwable = e)
++                crashReporter?.recordCrashBreadcrumb(Breadcrumb(message = "Nexa Discover fetch failed"))
++                null
++            } catch (e: org.json.JSONException) {
++                logger.error(message = "Nexa Discover: bad reply", throwable = e)
+                 null
+             }
+-
+         return PocketResponse.wrap(response)
+     }
++
++    private fun parseNexaDiscover(json: String, count: Int): ContentRecommendationsResponse? {
++        val stories = org.json.JSONObject(json).optJSONArray("stories") ?: return null
++        val items = (0 until stories.length()).mapNotNull { i ->
++            val o = stories.optJSONObject(i) ?: return@mapNotNull null
++            val url = o.optString("url")
++            if (!url.startsWith("https://") && !url.startsWith("http://")) return@mapNotNull null
++            ContentRecommendationResponseItem(
++                corpusItemId = "nexa-" + url.hashCode().toUInt().toString(16),
++                scheduledCorpusItemId = "nexa-" + url.hashCode().toUInt().toString(16),
++                url = url,
++                title = o.optString("title"),
++                excerpt = o.optString("description"),
++                topic = o.optString("topic").ifBlank { null },
++                publisher = o.optString("publisher").ifBlank { o.optString("domain") },
++                isTimeSensitive = true,
++                imageUrl = o.optString("image"),
++                tileId = i.toLong(),
++                receivedRank = i,
++            )
++        }.take(if (count > 0) count else NEXA_DEFAULT_COUNT)
++        return if (items.isEmpty()) null else ContentRecommendationsResponse(recommendedAt = System.currentTimeMillis(), data = items)
++    }
++
++    private companion object {
++        const val NEXA_TIMEOUT_MS = 15_000
++        const val NEXA_DEFAULT_COUNT = 30
++    }
+ }
+diff --git a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
+index 176203dedf..934979f902 100644
+--- a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
++++ b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
+@@ -19,4 +19,5 @@ internal const val IMAGE_URL =
+  * See
+  * https://searchfox.org/mozilla-central/rev/7fb746f0be47ce0135af7bca9fffdb5cd1c4b1d5/browser/components/newtab/content-src/components/DiscoveryStreamComponents/DSImage/DSImage.jsx#120
+  */
+-internal fun reformatImageUrl(url: String): String = IMAGE_URL + Uri.encode(url)
++// Nexa: story images are loaded from where the story says they are, never through Mozilla's image CDN.
++internal fun reformatImageUrl(url: String): String = url
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
+index 5a16d18998..17e899df19 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
+@@ -20,8 +20,7 @@ object ContentRecommendationsFeatureHelper {
+      * Returns true if the current locale is part of the supported locales for content recommendations, and false
+      * otherwise.
+      */
+-    fun isContentRecommendationsFeatureEnabled(context: Context): Boolean {
+-        val locale = LocaleManager.getCurrentLocale(context) ?: getSystemDefault()
+-        return isContentRecommendationsLocaleSupported(locale)
+-    }
++    // Nexa: the stories are Nexa Discover, available in every language (not only Pocket's locales).
++    @Suppress("UNUSED_PARAMETER")
++    fun isContentRecommendationsFeatureEnabled(context: Context): Boolean = true
+ }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index e7bc30946a..99a8050d9b 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -198,9 +198,12 @@ class Settings(
+     /** Indicates if the stories homescreen section should be shown. */
+     @Suppress("DEPRECATION")
+     // Nexa: fixed value (privacy), not a user preference.
+-    var showPocketRecommendationsFeature: Boolean
+-        get() = false
+-        set(_) {}
++    // Nexa: "Discover" stories from Nexa (not Pocket); sponsored stories stay off.
++    var showPocketRecommendationsFeature by
++        booleanPreference(
++            appContext.getPreferenceKey(R.string.pref_key_pocket_homescreen_recommendations),
++            default = true,
++        )
+ 
+     /** Indicates what simple toolbar shortcut key is currently selected. */
+     var toolbarSimpleShortcutKey: String by
+-- 
+2.43.0
+
