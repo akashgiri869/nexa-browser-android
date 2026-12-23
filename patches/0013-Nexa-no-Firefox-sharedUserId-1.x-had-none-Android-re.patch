@@ -1,0 +1,36 @@
+From cbf373394fd8b284a25c2695feb13f8bd74647d9 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 21:40:31 +0000
+Subject: [PATCH 13/13] Nexa: no Firefox sharedUserId (1.x had none; Android
+ refuses an update that adds one)
+
+---
+ .../fenix/app/src/release/AndroidManifest.xml      | 14 +++-----------
+ 1 file changed, 3 insertions(+), 11 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/release/AndroidManifest.xml b/mobile/android/fenix/app/src/release/AndroidManifest.xml
+index 2c5ce502d0..1d1fd531dd 100644
+--- a/mobile/android/fenix/app/src/release/AndroidManifest.xml
++++ b/mobile/android/fenix/app/src/release/AndroidManifest.xml
+@@ -4,15 +4,7 @@
+    - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+ 
+ <!--
+-  sharedUserId: This release type is meant to replace Firefox (Release channel) and therefore needs to inherit
+-                its sharedUserId for all eternity. Shipping an app update without sharedUserId can have
+-                fatal consequences. For example see:
+-                - https://issuetracker.google.com/issues/36924841
+-                - https://issuetracker.google.com/issues/36905922
++  Nexa: no sharedUserId. Nexa Browser 1.x (same package) had none, and Android refuses an update that adds
++  one (INSTALL_FAILED_UID_CHANGED). Firefox's org.mozilla.firefox.sharedID belongs to Mozilla's apps only.
+ -->
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:tools="http://schemas.android.com/tools"
+-    android:sharedUserId="${sharedUserId}"
+-    android:sharedUserMaxSdkVersion="32"
+-    tools:targetApi="33">
+-</manifest>
++<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+-- 
+2.43.0
+
