@@ -1,8 +1,8 @@
 From 15d27d4d2af00c70109ed3658fc6041c903490dc Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:58:39 +0000
-Subject: [PATCH 6/9] Nexa features (3): Nexa Lens instead of Google Lens; Lens
- and voice buttons with every engine
+Subject: [PATCH 06/10] Nexa features (3): Nexa Lens instead of Google Lens;
+ Lens and voice buttons with every engine
 
 The camera/picture button sends the picture to search.nexamail.in/api/lens (JSON, no cookies) and
 opens a Nexa search for what it recognised. Lens shows for any search engine in the address bar and

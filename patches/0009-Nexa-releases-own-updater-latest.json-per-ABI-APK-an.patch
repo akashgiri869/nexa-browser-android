@@ -1,8 +1,8 @@
 From 8c786a1324ec7b4b86f01428c1e62ad27dff9032 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:09:04 +0000
-Subject: [PATCH 9/9] Nexa releases: own updater (latest.json, per-ABI APK) and
- version name from -PnexaVersionName
+Subject: [PATCH 09/10] Nexa releases: own updater (latest.json, per-ABI APK)
+ and version name from -PnexaVersionName
 
 ---
  mobile/android/fenix/app/build.gradle         |  7 +-

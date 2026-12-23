@@ -1,0 +1,730 @@
+From aa728809f08873f5f2e503057076a60339043b1b Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 17:34:42 +0000
+Subject: [PATCH 10/10] Nexa privacy (2/2): Adjust and Sentry removed from the
+ build; no crash upload; data-collection screen hidden
+
+- Adjust: SDK dependency, AdjustMetricsService / AdjustSdkController / AdjustThirdPartySharingController,
+  the preinstall referrer receiver and its permission, and ADJUST_TOKEN removed.
+- Sentry: lib-crash-sentry and the Sentry SDK removed, SentryService setup and SENTRY_TOKEN removed.
+- Mozilla Socorro crash upload removed too; the crash reporter is off, so crashes stay on the phone.
+- Settings > Data collection is hidden and not listed in settings search (nothing is collected).
+---
+ mobile/android/fenix/app/build.gradle         |  15 +-
+ .../fenix/app/src/main/AndroidManifest.xml    |  15 -
+ .../org/mozilla/fenix/components/Analytics.kt |  69 +---
+ .../metrics/AdjustMetricsService.kt           | 325 ------------------
+ .../components/metrics/AdjustSdkController.kt |  41 ---
+ .../AdjustThirdPartySharingController.kt      |  65 ----
+ .../settings/datachoices/DataChoicesScreen.kt |   6 +-
+ .../app/src/main/res/xml/preferences.xml      |   2 +
+ 8 files changed, 11 insertions(+), 527 deletions(-)
+ delete mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt
+ delete mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt
+ delete mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
+
+diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
+index bf468d1185..6ce3b8bb33 100644
+--- a/mobile/android/fenix/app/build.gradle
++++ b/mobile/android/fenix/app/build.gradle
+@@ -354,21 +354,13 @@ android.defaultConfig.with {
+     buildConfigField 'boolean', 'CRASH_REPORTING', 'false'
+     buildConfigField 'boolean', 'TELEMETRY', 'false'
+ 
+-    // Reading the sentry token from a local file (if it exists). In a release task on taskcluster it will be available.
+-    buildConfigField 'String', 'SENTRY_TOKEN', 'null'
++    // Nexa: Sentry and Adjust are removed from the build (no SENTRY_TOKEN / ADJUST_TOKEN).
+ 
+     // Setting buildDate with every build ID changes the generated BuildConfig and slows down the
+     // build, so debug builds (overridden below) use a fixed string instead.
+     def buildDate = LocalDateTime.parse(getBuildId(gradle.mozconfig.topobjdir, providers.environmentVariable("MOZ_BUILD_DATE").getOrNull()), DateTimeFormatter.ofPattern("yyyyMMddHHmmss")).toString()
+     buildConfigField 'String', 'BUILD_DATE', '"' + buildDate + '"'
+ 
+-    try {
+-        def token = new File("${rootDir}/.adjust_token").text.trim()
+-        buildConfigField 'String', 'ADJUST_TOKEN', '"' + token + '"'
+-    } catch (FileNotFoundException ignored) {
+-        buildConfigField 'String', 'ADJUST_TOKEN', 'null'
+-    }
+-
+     try {
+         def url = new File("${rootDir}/.nimbus").text.trim()
+         buildConfigField 'String', 'NIMBUS_ENDPOINT', '"' + url + '"'
+@@ -415,8 +407,6 @@ android.buildTypes.debug.with {
+     buildConfigField 'boolean', 'CRASH_REPORTING', 'false'
+     buildConfigField 'boolean', 'TELEMETRY', 'false'
+     buildConfigField 'String', 'BUILD_DATE', '"debug build"'
+-    buildConfigField 'String', 'SENTRY_TOKEN', 'null'
+-    buildConfigField 'String', 'ADJUST_TOKEN', 'null'
+ 
+     if (gradle.hasProperty("localProperties.nimbus.remote-settings.url")) {
+         def url = gradle.getProperty("localProperties.nimbus.remote-settings.url")
+@@ -577,7 +567,6 @@ dependencies {
+     implementation project(':components:lib-bookmark-parser-jsoup')
+     implementation project(':components:lib-passwords-file')
+     implementation project(':components:lib-crash')
+-    implementation project(':components:lib-crash-sentry')
+     implementation project(':components:lib-dataprotect')
+     implementation project(':components:lib-state')
+     implementation project(':components:lib-accelerometer-sensormanager')
+@@ -590,7 +579,6 @@ dependencies {
+     implementation ComponentsDependencies.mozilla_appservices_syncmanager
+ 
+     implementation libs.accompanist.drawablepainter
+-    implementation libs.adjust
+     implementation libs.androidx.activity
+     implementation libs.androidx.annotation
+     implementation libs.androidx.appcompat
+@@ -647,7 +635,6 @@ dependencies {
+     implementation libs.play.review.ktx
+     implementation libs.play.services.ads.id
+     implementation libs.protobuf.javalite
+-    implementation libs.sentry
+     implementation libs.androidx.documentfile
+     implementation libs.zxing
+ 
+diff --git a/mobile/android/fenix/app/src/main/AndroidManifest.xml b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+index 9c023a6223..f6303e1d87 100644
+--- a/mobile/android/fenix/app/src/main/AndroidManifest.xml
++++ b/mobile/android/fenix/app/src/main/AndroidManifest.xml
+@@ -55,10 +55,6 @@
+     <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_SET_ORIGIN" />
+     <uses-permission android:name="android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS" />
+ 
+-    <!-- Needed to get distribution information from partners.
+-    This is NOT required for the adjust plugin. -->
+-    <uses-permission android:name="com.adjust.preinstall.READ_PERMISSION"/>
+-
+     <uses-permission android:name="${applicationId}.permission.PROFILER_INTERNAL" />
+ 
+     <!-- Needed to prompt the user directly for app uninstallation as part of an
+@@ -918,17 +914,6 @@
+                 tools:node="remove" />
+         </provider>
+ 
+-        <!-- For adjust pre-installs -->
+-        <!-- https://dev.adjust.com/en/sdk/android/setup/preinstalled#system-installer-receiver-->
+-        <receiver
+-            android:name="com.adjust.sdk.AdjustPreinstallReferrerReceiver"
+-            android:exported="true"
+-            tools:ignore="ExportedReceiver">
+-            <intent-filter>
+-                <action android:name="com.attribution.SYSTEM_INSTALLER_REFERRER" />
+-            </intent-filter>
+-        </receiver>
+-
+         <receiver android:name="org.mozilla.fenix.components.share.SaveToPdfReceiver"
+             android:exported="false">
+             <intent-filter>
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
+index e72e6b933c..4883796b22 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
+@@ -15,23 +15,16 @@ import mozilla.components.lib.crash.runtimetagproviders.BuildRuntimeTagProvider
+ import mozilla.components.lib.crash.runtimetagproviders.EnvironmentRuntimeProvider
+ import mozilla.components.lib.crash.runtimetagproviders.ExperimentDataRuntimeTagProvider
+ import mozilla.components.lib.crash.runtimetagproviders.VersionInfoProvider
+-import mozilla.components.lib.crash.sentry.SentryService
+-import mozilla.components.lib.crash.sentry.eventprocessors.CrashMetadataEventProcessor
+ import mozilla.components.lib.crash.service.CrashReporterService
+ import mozilla.components.lib.crash.service.GleanCrashReporterService
+-import mozilla.components.lib.crash.service.socorro.MozillaSocorroService
+ import mozilla.components.lib.crash.store.CrashReportOption
+-import mozilla.components.support.ktx.android.content.isMainProcess
+ import mozilla.components.support.utils.Browsers
+ import mozilla.components.support.utils.BuildMetadata
+ import mozilla.components.support.utils.RunWhenReadyQueue
+ import mozilla.components.support.utils.ext.packageManagerCompatHelper
+-import org.mozilla.fenix.BuildConfig
+ import org.mozilla.fenix.Config
+ import org.mozilla.fenix.HomeActivity
+ import org.mozilla.fenix.R
+-import org.mozilla.fenix.ReleaseChannel
+-import org.mozilla.fenix.components.metrics.AdjustMetricsService
+ import org.mozilla.fenix.components.metrics.DefaultMetricsStorage
+ import org.mozilla.fenix.components.metrics.FirstSessionMetricsService
+ import org.mozilla.fenix.components.metrics.GleanMetricsService
+@@ -48,7 +41,6 @@ import org.mozilla.fenix.crashes.crashReportOption
+ import org.mozilla.fenix.ext.getCustomGleanServerUrlIfAvailable
+ import org.mozilla.fenix.utils.Settings
+ import org.mozilla.geckoview.BuildConfig.MOZ_APP_BUILDID
+-import org.mozilla.geckoview.BuildConfig.MOZ_APP_VENDOR
+ import org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION
+ import org.mozilla.geckoview.BuildConfig.MOZ_UPDATE_CHANNEL
+ 
+@@ -62,47 +54,8 @@ class Analytics(
+ ) {
+     val crashReporter: CrashReporter by lazy {
+         val services = mutableListOf<CrashReporterService>()
+-        val distributionId = "Mozilla"
+ 
+-        if (isSentryEnabled()) {
+-            val sentryService =
+-                SentryService(
+-                    context,
+-                    BuildConfig.SENTRY_TOKEN,
+-                    tags =
+-                        mapOf(
+-                            "geckoview" to "$MOZ_APP_VERSION-$MOZ_APP_BUILDID",
+-                            "fenix.git" to BuildConfig.VCS_HASH,
+-                        ),
+-                    environment = BuildConfig.BUILD_TYPE,
+-                    sendEventForNativeCrashes = false, // Do not send native crashes to Sentry
+-                    // Do not send diagnostic logs until we have a better way to toggle this from user settings.
+-                    sendCaughtExceptions = false,
+-                    sentryProjectUrl = getSentryProjectUrl(),
+-                    crashMetadataEventProcessor = CrashMetadataEventProcessor(),
+-                )
+-
+-            // We only want to initialize Sentry on startup on the main process.
+-            if (context.isMainProcess()) {
+-                runWhenReadyQueue.runIfReadyOrQueue {
+-                    sentryService.initIfNeeded()
+-                }
+-            }
+-
+-            services.add(sentryService)
+-        }
+-
+-        // The name "Fenix" here matches the product name on Socorro and is unrelated to the actual app name:
+-        // https://bugzilla.mozilla.org/show_bug.cgi?id=1523284
+-        val socorroService =
+-            MozillaSocorroService(
+-                context,
+-                appName = "Fenix",
+-                vendor = MOZ_APP_VENDOR,
+-                releaseChannel = MOZ_UPDATE_CHANNEL,
+-                distributionId = distributionId,
+-            )
+-        services.add(socorroService)
++        // Nexa: no crash upload at all (no Sentry, no Mozilla Socorro); crashes stay on the phone.
+ 
+         val intent =
+             Intent(context, HomeActivity::class.java).apply {
+@@ -148,9 +101,9 @@ class Analytics(
+             promptConfiguration =
+                 CrashReporter.PromptConfiguration(
+                     appName = context.getString(R.string.app_name),
+-                    organizationName = "Mozilla",
++                    organizationName = "NexaSoft",
+                 ),
+-            enabled = true,
++            enabled = false,
+             nonFatalCrashIntent = pendingIntent,
+             useLegacyReporting = settings.crashReportOption() != CrashReportOption.Auto,
+             runtimeTagProviders =
+@@ -181,11 +134,6 @@ class Analytics(
+         MetricController.create(
+             listOf(
+                 GleanMetricsService(context),
+-                AdjustMetricsService(
+-                    application = context as Application,
+-                    storage = metricsStorage,
+-                    crashReporter = crashReporter,
+-                ),
+                 FirstSessionMetricsService(context),
+                 InstallReferrerMetricsService(context, settings),
+                 GleanUsageReportingMetricsService(gleanProfileIdStore = GleanProfileIdPreferenceStore(context)),
+@@ -201,17 +149,6 @@ class Analytics(
+     }
+ }
+ 
+-private fun isSentryEnabled() = !BuildConfig.SENTRY_TOKEN.isNullOrEmpty()
+-
+-private fun getSentryProjectUrl(): String? {
+-    val baseUrl = "https://sentry.io/organizations/mozilla/issues"
+-    return when (Config.channel) {
+-        ReleaseChannel.Nightly -> "$baseUrl/?project=6295546"
+-        ReleaseChannel.Release -> "$baseUrl/?project=6375561"
+-        ReleaseChannel.Beta -> "$baseUrl/?project=6295551"
+-        else -> null
+-    }
+-}
+ 
+ private val Context.versionInfoProvider: VersionInfoProvider
+     get() {
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt
+deleted file mode 100644
+index 4ed6b094e7..0000000000
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt
++++ /dev/null
+@@ -1,325 +0,0 @@
+-/* This Source Code Form is subject to the terms of the Mozilla Public
+- * License, v. 2.0. If a copy of the MPL was not distributed with this
+- * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+-
+-package org.mozilla.fenix.components.metrics
+-
+-import android.app.Application
+-import android.os.SystemClock
+-import androidx.annotation.VisibleForTesting
+-import com.adjust.sdk.AdjustConfig
+-import com.adjust.sdk.AdjustEvent
+-import com.adjust.sdk.Constants.ADJUST_PREINSTALL_SYSTEM_PROPERTY_PATH
+-import com.adjust.sdk.LogLevel
+-import kotlinx.coroutines.CoroutineDispatcher
+-import kotlinx.coroutines.CoroutineScope
+-import kotlinx.coroutines.Dispatchers
+-import kotlinx.coroutines.launch
+-import kotlinx.coroutines.sync.Mutex
+-import kotlinx.coroutines.sync.withLock
+-import mozilla.components.lib.crash.CrashReporter
+-import mozilla.components.support.base.log.logger.Logger
+-import org.mozilla.fenix.BuildConfig
+-import org.mozilla.fenix.Config
+-import org.mozilla.fenix.GleanMetrics.AdjustAttribution
+-import org.mozilla.fenix.GleanMetrics.Pings
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.AURA_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.DYNAMIC_CALLBACK_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.GOOGLE_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.META_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.MOLOCO_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.REDDIT_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.TIKTOK_PARTNER_ID
+-import org.mozilla.fenix.components.metrics.AdjustThirdPartySharingController.Companion.X_TWITTER_PARTNER_ID
+-import org.mozilla.fenix.distributions.DistributionAdjustStartupStrategy
+-import org.mozilla.fenix.distributions.DistributionIdManager
+-import org.mozilla.fenix.ext.components
+-import org.mozilla.fenix.utils.Settings
+-
+-class AdjustMetricsService(
+-    private val application: Application,
+-    private val storage: MetricsStorage,
+-    private val crashReporter: CrashReporter,
+-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+-    private val adjustSdk: AdjustSdkController = DefaultAdjustSdkController(),
+-    private val adjustToken: String? = BuildConfig.ADJUST_TOKEN,
+-    private val thirdPartySharingController: ThirdPartySharingController = AdjustThirdPartySharingController(),
+-) : MetricsService {
+-    override val type = MetricServiceType.Marketing
+-    private val logger = Logger("AdjustMetricsService")
+-
+-    private val initMutex = Mutex()
+-
+-    @Volatile private var initialized = false
+-
+-    override fun start() {
+-        logger.info("Started")
+-
+-        CoroutineScope(dispatcher).launch {
+-            val settings = application.components.settings
+-
+-            // Start Adjust to report attribution the first time the user accepts marketing.
+-            // Once attribution is known there is nothing to report, so leave Adjust dormant.
+-            if (!alreadyKnown(settings)) {
+-                ensureInitialized(settings)
+-            }
+-        }
+-    }
+-
+-    override fun stop() {
+-        logger.info("Stopped")
+-
+-        // Persist the forget-me synchronously (durable), then init Adjust to flush it.
+-        // No attribution listener: opting out must not record attribution.
+-        adjustSdk.gdprForgetMe(application.applicationContext)
+-        CoroutineScope(dispatcher).launch {
+-            ensureInitialized(application.components.settings, shouldRegisterAttributionListener = false)
+-        }
+-    }
+-
+-    @Suppress("TooGenericExceptionCaught")
+-    override fun track(event: Event) {
+-        logger.info("Track")
+-
+-        CoroutineScope(dispatcher).launch {
+-            try {
+-                val tokenName =
+-                    when (event) {
+-                        is Event.GrowthData -> event.tokenName
+-                        is Event.FirstWeekPostInstall -> event.tokenName
+-                    }
+-
+-                if ((event is Event.GrowthData || event is Event.FirstWeekPostInstall) && storage.shouldTrack(event)) {
+-                    ensureInitialized(application.components.settings)
+-                    adjustSdk.trackEvent(AdjustEvent(tokenName))
+-                    storage.updateSentState(event)
+-                    sendGleanEventAndPing(event)
+-                    logger.info("Update sent state $event")
+-                }
+-            } catch (e: Exception) {
+-                crashReporter.submitCaughtException(e)
+-                logger.info("Track threw an exception for $event")
+-            }
+-        }
+-    }
+-
+-    // Initializes Adjust once per process (initMutex guards concurrent callers). Pass
+-    // shouldRegisterAttributionListener = false on opt-out so init never records attribution.
+-    private suspend fun ensureInitialized(settings: Settings, shouldRegisterAttributionListener: Boolean = true) {
+-        if (initialized) {
+-            return
+-        }
+-
+-        initMutex.withLock {
+-            if (initialized) {
+-                return
+-            }
+-
+-            val token = adjustToken
+-            if (token.isNullOrBlank()) {
+-                logger.info("No adjust token defined")
+-
+-                if (Config.channel.isReleased) {
+-                    throw IllegalStateException("No adjust token defined for release build")
+-                }
+-
+-                return
+-            }
+-
+-            val config = buildAdjustConfig(token, settings, shouldRegisterAttributionListener)
+-
+-            // All configuration have to be done before this.
+-            adjustSdk.initSdk(config)
+-            adjustSdk.enable()
+-            initialized = true
+-            logger.info("Adjust SDK enabled")
+-        }
+-    }
+-
+-    private suspend fun buildAdjustConfig(
+-        token: String,
+-        settings: Settings,
+-        shouldRegisterAttributionListener: Boolean,
+-    ): AdjustConfig {
+-        System.setProperty(ADJUST_PREINSTALL_SYSTEM_PROPERTY_PATH, "/preload/etc/adjust.preinstall")
+-
+-        val config =
+-            AdjustConfig(
+-                application,
+-                token,
+-                AdjustConfig.ENVIRONMENT_PRODUCTION,
+-                true,
+-            )
+-        config.enablePreinstallTracking()
+-
+-        val distributionIdManager = application.components.distributionIdManager
+-
+-        // If we skipped the marketing consent screen, enable COPPA compliance to prevent
+-        // personal identifiers from being shared with Adjust.
+-        when (distributionIdManager.getDistributionAdjustStartupStrategy()) {
+-            DistributionAdjustStartupStrategy.IMMEDIATE_WITH_COPPA -> config.enableCoppaCompliance()
+-
+-            DistributionAdjustStartupStrategy.IMMEDIATE_WITH_PLAY_STORE_KIDS -> config.enablePlayStoreKidsCompliance()
+-
+-            else -> {}
+-        }
+-
+-        if (shouldRegisterAttributionListener && !alreadyKnown(settings)) {
+-            setAttributionChangedListener(config, settings)
+-        }
+-
+-        config.setLogLevel(LogLevel.SUPPRESS)
+-
+-        config.disableFbIdReading()
+-        applyThirdPartySharingSettings(
+-            distribution = distributionIdManager.getDistribution(),
+-            isUserMetaAttributed = settings.isUserMetaAttributed,
+-            isUserTikTokAttributed = settings.isUserTikTokAttributed,
+-            isUserRedditAttributed = settings.isUserRedditAttributed,
+-            isUserXTwitterAttributed = settings.isUserXTwitterAttributed,
+-            isUserMolocoAttributed = settings.isUserMolocoAttributed,
+-            isUserRakutenAttributed = settings.isUserRakutenAttributed,
+-            isUserSkyflagAttributed = settings.isUserSkyflagAttributed,
+-            isUserQuoraAttributed = settings.isUserQuoraAttributed,
+-            controller = thirdPartySharingController,
+-        )
+-
+-        return config
+-    }
+-
+-    private fun setAttributionChangedListener(config: AdjustConfig, settings: Settings) {
+-        // TODO(bug 2090806, bug 2103545): Avoid Glean's start/stopAndAccumulate API here, because it crashes when
+-        // this runs before Glean init. Switch back once Glean's timers are safe to use before init.
+-        val startTime = SystemClock.uptimeMillis()
+-
+-        config.setOnAttributionChangedListener {
+-            AdjustAttribution.adjustAttributionTime.accumulateSingleSample(SystemClock.uptimeMillis() - startTime)
+-
+-            if (!it.network.isNullOrEmpty()) {
+-                settings.adjustNetwork = it.network
+-                AdjustAttribution.network.set(it.network)
+-            }
+-            if (!it.adgroup.isNullOrEmpty()) {
+-                settings.adjustAdGroup = it.adgroup
+-                AdjustAttribution.adgroup.set(it.adgroup)
+-            }
+-            if (!it.creative.isNullOrEmpty()) {
+-                settings.adjustCreative = it.creative
+-                AdjustAttribution.creative.set(it.creative)
+-            }
+-            if (!it.campaign.isNullOrEmpty()) {
+-                settings.adjustCampaignId = it.campaign
+-                AdjustAttribution.campaign.set(it.campaign)
+-            }
+-
+-            triggerPing()
+-            logger.info("Trigger ping")
+-        }
+-    }
+-
+-    override fun shouldTrack(event: Event): Boolean = event is Event.GrowthData || event is Event.FirstWeekPostInstall
+-
+-    companion object {
+-        const val CONVERSION_EVENT_1 = 1
+-        const val CONVERSION_EVENT_2 = 2
+-        const val CONVERSION_EVENT_3 = 3
+-        const val CONVERSION_EVENT_4 = 4
+-        const val CONVERSION_EVENT_5 = 5
+-        const val CONVERSION_EVENT_6 = 6
+-        const val CONVERSION_EVENT_7 = 7
+-        const val CONVERSION_EVENT_8 = 8
+-        const val CONVERSION_EVENT_9 = 9
+-        const val CONVERSION_EVENT_10 = 10
+-
+-        /** Records a glean event matching the Adjust conversion event, and sends the Adjust attribution ping. */
+-        @VisibleForTesting
+-        internal fun sendGleanEventAndPing(
+-            event: Event,
+-            conversionEventRecorder: ConversionEventRecorder = GleanConversionEventRecorder(),
+-        ) {
+-            when (event) {
+-                is Event.GrowthData.ConversionEvent1 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_1)
+-                is Event.GrowthData.ConversionEvent2 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_2)
+-                is Event.GrowthData.ConversionEvent3 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_3)
+-                is Event.GrowthData.ConversionEvent4 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_4)
+-                is Event.GrowthData.ConversionEvent5 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_5)
+-                is Event.GrowthData.ConversionEvent6 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_6)
+-                is Event.GrowthData.ConversionEvent7 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_7)
+-                is Event.FirstWeekPostInstall.ConversionEvent8 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_8)
+-                is Event.FirstWeekPostInstall.ConversionEvent9 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_9)
+-                is Event.FirstWeekPostInstall.ConversionEvent10 ->
+-                    conversionEventRecorder.recordConversionEvent(CONVERSION_EVENT_10)
+-            }
+-        }
+-
+-        /** Sets third party sharing settings based on distribution and attribution. */
+-        @Suppress("LongParameterList")
+-        @VisibleForTesting
+-        internal fun applyThirdPartySharingSettings(
+-            distribution: DistributionIdManager.Distribution,
+-            isUserMetaAttributed: Boolean,
+-            isUserTikTokAttributed: Boolean,
+-            isUserRedditAttributed: Boolean,
+-            isUserXTwitterAttributed: Boolean,
+-            isUserMolocoAttributed: Boolean,
+-            isUserRakutenAttributed: Boolean,
+-            isUserSkyflagAttributed: Boolean,
+-            isUserQuoraAttributed: Boolean,
+-            controller: ThirdPartySharingController = AdjustThirdPartySharingController(),
+-        ) {
+-            when (distribution) {
+-                DistributionIdManager.Distribution.DEFAULT -> {
+-                    controller.disableAllThirdPartySharing()
+-                    // Listed in priority order. Multiple flags can be true at once, so the order
+-                    // is load-bearing. Insert new partners at the position matching their priority.
+-                    when {
+-                        isUserMetaAttributed -> controller.enableThirdPartySharingForPartner(META_PARTNER_ID)
+-                        isUserTikTokAttributed -> controller.enableThirdPartySharingForPartner(TIKTOK_PARTNER_ID)
+-                        isUserRedditAttributed -> controller.enableThirdPartySharingForPartner(REDDIT_PARTNER_ID)
+-                        isUserXTwitterAttributed -> controller.enableThirdPartySharingForPartner(X_TWITTER_PARTNER_ID)
+-                        isUserMolocoAttributed -> controller.enableThirdPartySharingForPartner(MOLOCO_PARTNER_ID)
+-                        isUserRakutenAttributed || isUserSkyflagAttributed || isUserQuoraAttributed ->
+-                            controller.enableThirdPartySharingForPartner(DYNAMIC_CALLBACK_ID)
+-                        else -> controller.enableThirdPartySharingForPartner(GOOGLE_PARTNER_ID)
+-                    }
+-                }
+-
+-                DistributionIdManager.Distribution.AURA_001 -> {
+-                    controller.enableThirdPartySharingForPartner(AURA_PARTNER_ID)
+-                }
+-
+-                DistributionIdManager.Distribution.VIVO_001,
+-                DistributionIdManager.Distribution.DT_001,
+-                DistributionIdManager.Distribution.DT_002,
+-                DistributionIdManager.Distribution.DT_003,
+-                DistributionIdManager.Distribution.XIAOMI_001 -> {
+-                    controller.disableAllThirdPartySharing()
+-                }
+-            // Do not add an else branch here. All distributions should be handled deliberately.
+-            }
+-        }
+-
+-        @VisibleForTesting
+-        internal fun alreadyKnown(settings: Settings): Boolean {
+-            return settings.adjustCampaignId.isNotEmpty() ||
+-                settings.adjustNetwork.isNotEmpty() ||
+-                settings.adjustCreative.isNotEmpty() ||
+-                settings.adjustAdGroup.isNotEmpty()
+-        }
+-
+-        private fun triggerPing() {
+-            CoroutineScope(Dispatchers.IO).launch {
+-                Pings.adjustAttribution.submit()
+-            }
+-        }
+-    }
+-}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt
+deleted file mode 100644
+index 4a0e7489ae..0000000000
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt
++++ /dev/null
+@@ -1,41 +0,0 @@
+-/* This Source Code Form is subject to the terms of the Mozilla Public
+- * License, v. 2.0. If a copy of the MPL was not distributed with this
+- * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+-
+-package org.mozilla.fenix.components.metrics
+-
+-import android.content.Context
+-import com.adjust.sdk.Adjust
+-import com.adjust.sdk.AdjustConfig
+-import com.adjust.sdk.AdjustEvent
+-
+-/**
+- * Thin seam around the Adjust SDK's static entry points so that [AdjustMetricsService] can be unit-tested without
+- * mocking statics.
+- */
+-interface AdjustSdkController {
+-
+-    /** Initializes the Adjust SDK with the given [config]. Must be called before any other method. */
+-    fun initSdk(config: AdjustConfig)
+-
+-    /** Enables the Adjust SDK so it starts tracking. */
+-    fun enable()
+-
+-    /** Tracks the given [event]. */
+-    fun trackEvent(event: AdjustEvent)
+-
+-    /** Requests that Adjust erase the user's data for GDPR "forget me", using [context]. */
+-    fun gdprForgetMe(context: Context)
+-}
+-
+-/** [AdjustSdkController] implementation that delegates to the Adjust SDK. */
+-class DefaultAdjustSdkController : AdjustSdkController {
+-
+-    override fun initSdk(config: AdjustConfig) = Adjust.initSdk(config)
+-
+-    override fun enable() = Adjust.enable()
+-
+-    override fun trackEvent(event: AdjustEvent) = Adjust.trackEvent(event)
+-
+-    override fun gdprForgetMe(context: Context) = Adjust.gdprForgetMe(context)
+-}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
+deleted file mode 100644
+index df185ebb87..0000000000
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
++++ /dev/null
+@@ -1,65 +0,0 @@
+-/* This Source Code Form is subject to the terms of the Mozilla Public
+- * License, v. 2.0. If a copy of the MPL was not distributed with this
+- * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+-
+-package org.mozilla.fenix.components.metrics
+-
+-import com.adjust.sdk.Adjust
+-import com.adjust.sdk.AdjustThirdPartySharing
+-
+-/** Controls third-party data sharing settings for distribution and attribution partners. */
+-interface ThirdPartySharingController {
+-
+-    /**
+-     * Enables data sharing exclusively for the given partner, disabling it for all others.
+-     *
+-     * @param partnerId The Adjust partner ID to enable sharing for.
+-     */
+-    fun enableThirdPartySharingForPartner(partnerId: String)
+-
+-    /** Disables data sharing with all third-party partners globally. */
+-    fun disableAllThirdPartySharing()
+-}
+-
+-/** [ThirdPartySharingController] implementation that delegates to the Adjust SDK. */
+-class AdjustThirdPartySharingController : ThirdPartySharingController {
+-
+-    override fun enableThirdPartySharingForPartner(partnerId: String) {
+-        Adjust.trackThirdPartySharing(
+-            AdjustThirdPartySharing(true).apply {
+-                addPartnerSharingSetting("all", "all", false)
+-                addPartnerSharingSetting(partnerId, "all", true)
+-            }
+-        )
+-    }
+-
+-    override fun disableAllThirdPartySharing() {
+-        Adjust.trackThirdPartySharing(AdjustThirdPartySharing(false))
+-    }
+-
+-    companion object {
+-        /** Adjust partner ID for Meta. */
+-        const val META_PARTNER_ID = "34"
+-
+-        /** Adjust partner ID for Aura. */
+-        const val AURA_PARTNER_ID = "802"
+-
+-        /** Adjust partner ID for Google. */
+-        const val GOOGLE_PARTNER_ID = "254"
+-
+-        /** Adjust partner ID for TikTok. */
+-        const val TIKTOK_PARTNER_ID = "2337"
+-
+-        /** Adjust partner ID for Reddit. */
+-        const val REDDIT_PARTNER_ID = "375"
+-
+-        /** Adjust partner ID for X (Twitter). */
+-        const val X_TWITTER_PARTNER_ID = "32"
+-
+-        /** Adjust partner ID for Moloco. */
+-        const val MOLOCO_PARTNER_ID = "56"
+-
+-        /** Adjust partner ID for dynamic callback partners. */
+-        const val DYNAMIC_CALLBACK_ID = "dynamic_callbacks"
+-    }
+-}
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
+index a7e5877bdc..baa81ce5a8 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
+@@ -426,7 +426,11 @@ private fun DataChoicesMarketingSectionDisabledPreview(@PreviewParameter(Preview
+ object DataChoicesSearchProvider : SettingsSearchProvider {
+     private val preferenceFileInformation = PreferenceFileInformation.DataChoicesPreferences
+ 
+-    override fun getSearchItems(context: Context): List<SettingsSearchItem> {
++    // Nexa: the data-collection screen is hidden (nothing is collected), so settings search does not list it.
++    override fun getSearchItems(context: Context): List<SettingsSearchItem> = emptyList()
++
++    @Suppress("unused")
++    private fun upstreamSearchItems(context: Context): List<SettingsSearchItem> {
+         return buildList {
+             add(
+                 buildSearchItem(
+diff --git a/mobile/android/fenix/app/src/main/res/xml/preferences.xml b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
+index 2b80ba8f1b..955c30e7a5 100644
+--- a/mobile/android/fenix/app/src/main/res/xml/preferences.xml
++++ b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
+@@ -178,9 +178,11 @@
+             app:iconSpaceReserved="false"
+             android:title="@string/preferences_notifications" />
+ 
++        <!-- Nexa: hidden; Nexa Browser collects no telemetry, crash reports or studies. -->
+         <androidx.preference.Preference
+             android:key="@string/pref_key_data_choices"
+             app:iconSpaceReserved="false"
++            app:isPreferenceVisible="false"
+             android:title="@string/preferences_data_collection" />
+ 
+     </androidx.preference.PreferenceCategory>
+-- 
+2.43.0
+

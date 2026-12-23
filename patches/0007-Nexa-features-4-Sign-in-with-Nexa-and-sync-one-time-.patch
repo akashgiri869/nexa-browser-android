@@ -1,7 +1,7 @@
 From a30bcd788bbf64b62dbcfd1894825372146c8fd4 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:06:18 +0000
-Subject: [PATCH 7/9] Nexa features (4): Sign in with Nexa and sync; one-time
+Subject: [PATCH 07/10] Nexa features (4): Sign in with Nexa and sync; one-time
  import from Nexa Browser 1.x
 
 - Sign in with Nexa: OAuth 2.0 + PKCE, public client nexa-browser-android, redirect

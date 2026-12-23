@@ -1,7 +1,7 @@
 From 3be319eb5df09331e7d96d92afe4418e3631b799 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:52:35 +0000
-Subject: [PATCH 2/9] Nexa branding (1/2): package com.nexasoft.nexabrowser,
+Subject: [PATCH 02/10] Nexa branding (1/2): package com.nexasoft.nexabrowser,
  app name, deep links, no Mozilla onboarding pages
 
 - release build: applicationId com.nexasoft.nexabrowser (same as Nexa Browser 1.x, so it updates in
