@@ -1,0 +1,40 @@
+From 1feedfaba1475caf2a31f76a4cc3dd9ecfd09872 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Wed, 23 Dec 2026 20:12:55 +0000
+Subject: [PATCH 12/12] Nexa build fixes: coroutines play-services (was via
+ Adjust); passphrase read without getChars
+
+---
+ mobile/android/fenix/app/build.gradle                          | 1 +
+ .../main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt    | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
+index 6ce3b8bb33..6ea353f158 100644
+--- a/mobile/android/fenix/app/build.gradle
++++ b/mobile/android/fenix/app/build.gradle
+@@ -579,6 +579,7 @@ dependencies {
+     implementation ComponentsDependencies.mozilla_appservices_syncmanager
+ 
+     implementation libs.accompanist.drawablepainter
++    implementation libs.kotlinx.coroutines.play.services // Nexa: came through the Adjust SDK before; Play review prompt uses Task.await
+     implementation libs.androidx.activity
+     implementation libs.androidx.annotation
+     implementation libs.androidx.appcompat
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
+index fd9753ab4f..b0f13d672a 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
+@@ -144,7 +144,8 @@ class NexaAccountActivity : AppCompatActivity() {
+             .setTitle(R.string.nexa_account_set_passphrase)
+             .setView(input)
+             .setPositiveButton(R.string.nexa_ok) { _, _ ->
+-                val chars = CharArray(input.text.length).also { input.text.getChars(0, input.text.length, it, 0) }
++                val typed = input.text
++                val chars = CharArray(typed.length) { typed[it] }
+                 input.text.clear()
+                 if (chars.size < MIN_PASSPHRASE) {
+                     chars.fill(' ')
+-- 
+2.43.0
+

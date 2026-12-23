@@ -1,7 +1,7 @@
 From f9ee63efd8401cbafc4551e13fa7c0dfe0c87b4e Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:45:43 +0000
-Subject: [PATCH 01/11] Nexa privacy (1/2): no telemetry, crash upload,
+Subject: [PATCH 01/12] Nexa privacy (1/2): no telemetry, crash upload,
  experiments, Pocket, sponsored, Suggest, Firebase push, Mozilla account UI
 
 - TELEMETRY and CRASH_REPORTING false in every build type; no Sentry token read; Glean endpoint

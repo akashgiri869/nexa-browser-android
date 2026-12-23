@@ -1,7 +1,7 @@
 From cde77d2e0190c057f7b4203b5a766eeeb35468c4 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:53:05 +0000
-Subject: [PATCH 03/11] Nexa release outputs: always build the universal APK
+Subject: [PATCH 03/12] Nexa release outputs: always build the universal APK
  next to the per-ABI APKs
 
 ---

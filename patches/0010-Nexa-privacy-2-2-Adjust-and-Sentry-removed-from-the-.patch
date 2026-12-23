@@ -1,7 +1,7 @@
 From aa728809f08873f5f2e503057076a60339043b1b Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:34:42 +0000
-Subject: [PATCH 10/11] Nexa privacy (2/2): Adjust and Sentry removed from the
+Subject: [PATCH 10/12] Nexa privacy (2/2): Adjust and Sentry removed from the
  build; no crash upload; data-collection screen hidden
 
 - Adjust: SDK dependency, AdjustMetricsService / AdjustSdkController / AdjustThirdPartySharingController,
