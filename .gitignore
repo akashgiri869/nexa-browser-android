@@ -6,3 +6,4 @@
 *.pass
 private/
 logs/
+__pycache__/
