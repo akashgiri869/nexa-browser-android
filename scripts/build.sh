@@ -5,7 +5,9 @@
 set -euo pipefail
 src=$1; cd "$src"
 export MOZCONFIG=${MOZCONFIG:-$src/mozconfig}
+# Build ID (yyyyMMddHHmmss): an artifact-mode Fenix build has no buildid.h (that comes from a full mach build).
+export MOZ_BUILD_DATE=${MOZ_BUILD_DATE:-$(date -u +%Y%m%d%H%M%S)}
 ./mach configure > /dev/null
 cd mobile/android/fenix
 ./gradlew --no-daemon --console=plain -PnexaWarningsAllowed -PnexaVersionName=${NEXA_VERSION:-2.0.0} :app:assembleRelease -x lint
-find app/build/outputs/apk/release -name '*.apk' -exec ls -la {} \;
+find app/build/outputs/apk -name '*.apk' -exec ls -la {} \;
