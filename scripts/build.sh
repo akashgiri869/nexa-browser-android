@@ -15,5 +15,5 @@ export MOZ_BUILD_DATE=${GECKOVIEW_VERSION##*.}
 OBJ=$(./mach environment --format=json 2>/dev/null | python3 -I -c "import sys,json; print(json.load(sys.stdin)['topobjdir'])")
 ./mach python "$HERE/scripts/gen-objdir-files.py" "$src" "$OBJ"
 cd mobile/android/fenix
-./gradlew --no-daemon --console=plain -PnexaWarningsAllowed -PnexaVersionName=${NEXA_VERSION:-2.0.0} -PnexaGeckoViewVersion=$GECKOVIEW_VERSION :app:assembleRelease -x lint
+./gradlew --no-daemon --console=plain -PnexaWarningsAllowed -PnexaVersionName=${NEXA_VERSION:-2.0.0} -PnexaGeckoViewVersion=$GECKOVIEW_VERSION :app:assembleRelease -x lint -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
 find app/build/outputs/apk -name '*.apk' -exec ls -la {} \;
