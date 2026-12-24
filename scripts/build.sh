@@ -16,4 +16,6 @@ OBJ=$(./mach environment --format=json 2>/dev/null | python3 -I -c "import sys,j
 ./mach python "$HERE/scripts/gen-objdir-files.py" "$src" "$OBJ"
 cd mobile/android/fenix
 ./gradlew --no-daemon --console=plain -PnexaWarningsAllowed -PnexaVersionName=${NEXA_VERSION:-2.0.0} -PnexaGeckoViewVersion=$GECKOVIEW_VERSION :app:assembleRelease -x lint -x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease
+# Nexa names and icons inside the prebuilt GeckoView (about: and error pages); the APKs are signed later.
+find "$OBJ/gradle/build/mobile/android/fenix/app/outputs/apk" -name "*.apk" -print0 | xargs -0 -r python3 -I "$HERE/scripts/brand-omni.py"
 find "$OBJ/gradle/build/mobile/android/fenix/app/outputs/apk" -name "*.apk" -exec ls -la {} \;

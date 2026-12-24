@@ -1,0 +1,134 @@
+From 7040354b4831faf18bc56c1c592834ad06cadb23 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:18:55 +0000
+Subject: [PATCH 18/18] Nexa: help, What's new and privacy links open NexaSoft
+ pages; no Report broken site
+
+Help and "Learn more" links open docs/HELP.md (one section per topic), the privacy notice docs/PRIVACY.md,
+What's new browser.nexamail.in/apps. "Report broken site" is removed from the menu: it sent the page
+address and device details to Mozilla's webcompat.com.
+---
+ .../configuration/BrowserMenuConfiguration.kt |  3 +-
+ .../mozilla/fenix/settings/SupportUtils.kt    | 62 ++++++++++++-------
+ 2 files changed, 39 insertions(+), 26 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/menu/configuration/BrowserMenuConfiguration.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/menu/configuration/BrowserMenuConfiguration.kt
+index bc96f73c77df..5b373257c4eb 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/menu/configuration/BrowserMenuConfiguration.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/menu/configuration/BrowserMenuConfiguration.kt
+@@ -30,7 +30,6 @@ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Passwords
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Print
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Quit
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Refresh
+-import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.ReportBrokenSite
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.SaveAsPdf
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.SaveToCollection
+ import org.mozilla.fenix.components.menu.configuration.FenixMenuItem.Settings
+@@ -175,7 +174,7 @@ object BrowserMenuConfiguration {
+                                     Translate,
+                                     SummarizePage,
+                                     MoveToNormalTabs,
+-                                    ReportBrokenSite,
++                                    // Nexa: no "Report broken site" (it sends the page and device details to Mozilla webcompat.com)
+                                     Shortcut,
+                                     AddToHomeScreen,
+                                     TabGroup,
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
+index 73e8b7f32e8c..7750c1e448d3 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
+@@ -13,7 +13,6 @@ import com.google.android.material.R as materialR
+ import java.io.UnsupportedEncodingException
+ import java.net.URLEncoder
+ import java.util.Locale
+-import mozilla.components.support.ktx.android.content.appVersionName
+ import mozilla.components.support.ktx.android.content.getColorFromAttr
+ import org.mozilla.fenix.BuildConfig
+ import org.mozilla.fenix.IntentReceiverActivity
+@@ -26,9 +25,12 @@ object SupportUtils {
+     const val GOOGLE_URL = "https://www.google.com/"
+     const val GOOGLE_US_URL = "https://www.google.com/webhp?client=firefox-b-1-m&channel=ts"
+     const val GOOGLE_XX_URL = "https://www.google.com/webhp?client=firefox-b-m&channel=ts"
+-    const val WHATS_NEW_URL = "https://www.mozilla.org/firefox/android/notes"
+-    const val FXACCOUNT_SUMO_URL = "https://support.mozilla.org/kb/access-mozilla-services-firefox-account"
+-    const val ANDROID_SUPPORT_SUMO_URL = "mzl.la/AndroidSupport"
++    // Nexa: release notes, help and privacy are NexaSoft pages (Mozilla's pages describe Firefox).
++    const val WHATS_NEW_URL = "https://browser.nexamail.in/apps/"
++    private const val NEXA_DOCS = "https://github.com/akashgiri869/nexa-browser-android/blob/main/docs"
++    const val NEXA_HELP_URL = "$NEXA_DOCS/HELP.md"
++    const val FXACCOUNT_SUMO_URL = "$NEXA_HELP_URL#sign-in-with-nexa-and-sync"
++    const val ANDROID_SUPPORT_SUMO_URL = NEXA_HELP_URL
+     const val RELAY_MANAGE_URL = "https://relay.firefox.com"
+ 
+     // This is locale-less on purpose so that the content negotiation happens on the AMO side because the current
+@@ -98,35 +100,47 @@ object SupportUtils {
+         locale: Locale = Locale.getDefault(),
+         useMobilePage: Boolean = true,
+     ): String {
+-        val escapedTopic = getEncodedTextUTF8(topic.topicStr)
+-        val fragment = if (topic.fragmentStr == null) "" else "#${getEncodedTextUTF8(topic.fragmentStr)}"
+-        // Remove the whitespace so a search is not triggered:
+-        val appVersion = context.appVersionName.replace(" ", "")
+-        val osTarget = "Android"
+-        val langTag = getLanguageTag(locale)
+-        val platform =
+-            if (useMobilePage) {
+-                "mobile"
+-            } else {
+-                "firefox"
+-            }
+-        return "https://support.mozilla.org/1/$platform/$appVersion/$osTarget/$langTag/$escapedTopic$fragment"
++        return nexaHelpUrl(topic)
+     }
+ 
+     /**
+      * Gets a support page URL for the corresponding topic. Used when the app version and os are not part of the URL.
+      */
+     fun getGenericSumoURLForTopic(topic: SumoTopic, locale: Locale = Locale.getDefault()): String {
+-        val escapedTopic = getEncodedTextUTF8(topic.topicStr)
+-        val fragment = if (topic.fragmentStr == null) "" else "#${getEncodedTextUTF8(topic.fragmentStr)}"
+-        val langTag = getLanguageTag(locale)
+-        return "https://support.mozilla.org/$langTag/kb/$escapedTopic$fragment"
++        return nexaHelpUrl(topic)
++    }
++
++    /** The section of Nexa's help page for a topic (the top of the page for topics it has no section for). */
++    private fun nexaHelpUrl(topic: SumoTopic): String {
++        val section = when (topic) {
++            SumoTopic.SEARCH_SUGGESTION, SumoTopic.CUSTOM_SEARCH_ENGINES -> "search"
++            SumoTopic.SYNC_SETUP, SumoTopic.CONNECT_ADDITIONAL_DEVICES_TO_SYNC -> "sign-in-with-nexa-and-sync"
++            SumoTopic.SEND_TABS -> "send-tabs-to-your-devices"
++            SumoTopic.PRIVATE_BROWSING_MYTHS -> "private-browsing"
++            SumoTopic.TRACKING_PROTECTION, SumoTopic.TOTAL_COOKIE_PROTECTION, SumoTopic.SMARTBLOCK -> "tracking-protection"
++            SumoTopic.HTTPS_ONLY_MODE -> "https-only-mode"
++            SumoTopic.DNS_OVER_HTTPS, SumoTopic.DNS_OVER_HTTPS_LOCAL_PROVIDER, SumoTopic.DNS_OVER_HTTPS_NETWORK -> "dns-over-https"
++            SumoTopic.SET_AS_DEFAULT_BROWSER -> "default-browser"
++            SumoTopic.TRANSLATIONS -> "translations"
++            SumoTopic.UNSIGNED_ADDONS, SumoTopic.MANAGE_OPTIONAL_EXTENSION_PERMISSIONS, SumoTopic.EXTENSION_PERMISSIONS -> "add-ons"
++            SumoTopic.CRASH_REPORTS, SumoTopic.REQUESTED_CRASH_MINIDUMP, SumoTopic.TECHNICAL_AND_INTERACTION_DATA,
++            SumoTopic.USAGE_PING_SETTINGS, SumoTopic.MARKETING_DATA, SumoTopic.OPT_OUT_STUDIES,
++            SumoTopic.REMOTE_IMPROVEMENTS -> "data-collection-and-crash-reports"
++            SumoTopic.YOUR_RIGHTS, SumoTopic.TERMS_OF_USE, SumoTopic.TERMS_OF_SERVICE,
++            SumoTopic.MANIFESTO -> "your-rights-and-the-licence"
++            SumoTopic.PRIVACY_NOTICE, SumoTopic.PRIVACY_NOTICE_UPDATE, SumoTopic.PRIVACY_NOTICE_NEXT,
++            SumoTopic.SPONSOR_PRIVACY -> return "$NEXA_DOCS/PRIVACY.md"
++            else -> null
++        }
++        return if (section == null) NEXA_HELP_URL else "$NEXA_HELP_URL#$section"
+     }
+ 
+     fun getMozillaPageUrl(page: MozillaPage, locale: Locale = Locale.getDefault()): String {
+-        val path = page.path
+-        val langTag = getLanguageTag(locale)
+-        return "https://www.mozilla.org/$langTag/$path"
++        return when (page) {
++            MozillaPage.PRIVACY_NOTICE, MozillaPage.PRIVACY_NOTICE_UPDATE, MozillaPage.PRIVACY_NOTICE_NEXT ->
++                "$NEXA_DOCS/PRIVACY.md"
++            MozillaPage.TERMS_OF_SERVICE, MozillaPage.MANIFESTO -> "$NEXA_HELP_URL#your-rights-and-the-licence"
++        }
+     }
+ 
+     fun createCustomTabIntent(context: Context, url: String): Intent =
+-- 
+2.43.0
+

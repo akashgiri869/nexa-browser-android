@@ -41,6 +41,9 @@ def put(src_name, dst_dir, dst_base):
     for old in glob.glob(os.path.join(dst_dir, dst_base + '.*')): os.remove(old)
     shutil.copyfile(os.path.join(brand, src_name), os.path.join(dst_dir, dst_base + '.xml')); changed['drawables'] += 1
 res_dirs = glob.glob(f'{fenix}/src/*/res') + glob.glob(f'{ac}/**/src/main/res', recursive=True)
+# names that artwork pass 2 (further down) gives their own Nexa artwork
+ART_NAMES = re.compile(r'^(ic_splash_logo|ic_status_logo|mozac_ic_logo_firefox_24|mozac_lib_crash_notification|illustration_fox.*|'
+                       r'firefox_as_default_banner_illustration|firefox_pictorgram.*)$')
 NAMED = re.compile(r'(firefox|(^|_)fox(_|$)|mozilla|wordmark|fenix_logo|fenix_search_widget|logo_firefox)', re.I)
 for res in res_dirs:
     for d in glob.glob(os.path.join(res, 'drawable*')) + glob.glob(os.path.join(res, 'mipmap*')):
@@ -59,7 +62,7 @@ for res in res_dirs:
                 if os.path.basename(d) == 'drawable-night' and ext == '.xml' and '<inset' in open(os.path.join(d, f)).read():
                     continue   # upstream's night alias to the private variant
                 put(base + '.xml', d, base)
-            elif NAMED.search(base) and ext in ('.xml', '.webp', '.png'):
+            elif NAMED.search(base) and ext in ('.xml', '.webp', '.png') and not ART_NAMES.match(base):
                 p = os.path.join(d, f)
                 if ext == '.xml' and re.search(r'<(animated-vector|selector|layer-list|inset|level-list|animation-list)', open(p, encoding='utf-8').read()):
                     continue   # containers point at other drawables, which are replaced themselves
@@ -102,7 +105,7 @@ def rebrand_text(t):
         out.append(part)
     return ''.join(out)
 STR = re.compile(r'(<string\b[^>]*>)(.*?)(</string>)|(<item\b[^>]*>)(.*?)(</item>)', re.S)
-for p in glob.glob(f'{fenix}/src/main/res/values*/strings.xml') + glob.glob(f'{ac}/**/res/values*/strings.xml', recursive=True):
+for p in glob.glob(f'{fenix}/src/main/res/values*/*strings.xml') + glob.glob(f'{ac}/**/res/values*/*strings.xml', recursive=True):
     s = open(p, encoding='utf-8').read()
     def fix(m):
         o, body, c = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(4), m.group(5), m.group(6))
@@ -128,4 +131,34 @@ for d, cmap in ONBOARDING.items():
     s = open(p, encoding='utf-8').read()
     s2 = re.sub(r'#(FF)?([0-9A-Fa-f]{6})\b', lambda m: '#' + (m.group(1) or '') + cmap.get(m.group(2).upper(), m.group(2)), s)
     if s2 != s: open(p, 'w', encoding='utf-8').write(s2); changed['files'] += 1
+# Artwork, pass 2 (2026-12-24 audit): splash, status-bar/notification icons and every fox ("Kit") or Firefox
+# illustration become Nexa artwork. All density variants (webp/png/xml, -night too) of a name are removed first.
+RES_DIRS = [f'{fenix}/src/main/res', f'{fenix}/src/release/res', f'{fenix}/longfox/src/main/res'] + \
+    glob.glob(f'{ac}/*/*/src/main/res')
+ART = [
+    (re.compile(r'^ic_splash_logo$'), 'nexa_splash.xml'),
+    (re.compile(r'^(ic_status_logo|mozac_ic_logo_firefox_24|mozac_lib_crash_notification)$'), 'nexa_status.xml'),
+    (re.compile(r'^(kit_.+|ic_kit_.+|mozac_ic_kit_tab_groups.*|nova_onboarding_(?!background$).+|ic_onboarding_.+|'
+                r'fenix_error_\d+|illustration_fox.*|firefox_as_default_banner_illustration|firefox_pictorgram.*)$'), 'nexa_illustration.xml'),
+]
+art_done = 0
+for res in RES_DIRS:
+    for f in glob.glob(f'{res}/drawable*/*'):
+        name = os.path.basename(f).split('.')[0]
+        for rx, art in ART:
+            if rx.match(name):
+                dst = f'{res}/drawable/{name}.xml'
+                want = open(f'{brand}/{art}', encoding='utf-8').read()
+                if f == dst and open(f, encoding='utf-8').read() == want: break
+                if f != dst: os.remove(f)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                open(dst, 'w', encoding='utf-8').write(want); art_done += 1
+                break
+changed['drawables'] += art_done
+# Splash background: Nexa navy in light and dark mode (white N, orange and blue bars on top)
+for d in ('values', 'values-night'):
+    sub_file(f'{fenix}/src/main/res/{d}/colors.xml',
+             [(m, '<color name="fx_mobile_splashscreen_background">#0B0F1A</color>')
+              for m in re.findall(r'<color name="fx_mobile_splashscreen_background">#[0-9A-Fa-f]+</color>',
+                                  open(f'{fenix}/src/main/res/{d}/colors.xml', encoding='utf-8').read())], must=False)
 print('rebrand:', changed)

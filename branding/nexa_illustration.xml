@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nexa Browser illustration (onboarding, empty states, errors): the Nexa mark on a soft blue circle. Copyright NexaSoft. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="160dp" android:viewportWidth="200" android:viewportHeight="160">
+    <path android:fillColor="#DBEAFE" android:pathData="M100,8 A72,72 0 1 1 99.99,8 Z" />
+    <path android:fillColor="#BFDBFE" android:pathData="M100,30 A50,50 0 1 1 99.99,30 Z" />
+    <group android:translateX="68" android:translateY="48">
+        <path android:fillColor="#0B0F1A" android:pathData="M14,0 L50,0 A14,14 0 0 1 64,14 L64,50 A14,14 0 0 1 50,64 L14,64 A14,14 0 0 1 0,50 L0,14 A14,14 0 0 1 14,0 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M14,14 L21.5,14 L21.5,50 L14,50 Z M14,14 L22.2,14 L42.5,41.5 L42.5,50 L41.8,50 Z" />
+        <path android:fillColor="#F97316" android:pathData="M42.5,14 L50,14 L50,23.6 L42.5,23.6 Z" />
+        <path android:fillColor="#3B82F6" android:pathData="M42.5,24 L50,24 L50,50 L42.5,50 Z" />
+    </group>
+</vector>

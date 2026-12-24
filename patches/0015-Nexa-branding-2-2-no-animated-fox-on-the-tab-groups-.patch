@@ -1,0 +1,64 @@
+From 4342a25db9987cb86d712d4d8936999515fcc365 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:09:29 +0000
+Subject: [PATCH 15/18] Nexa branding (2/2): no animated fox on the tab-groups
+ card; app-icon picker (Firefox variants) hidden
+
+---
+ .../fenix/tabstray/ui/tabitems/TabGroupOnboardingItem.kt | 9 +++------
+ .../app/src/main/res/xml/customization_preferences.xml   | 2 ++
+ 2 files changed, 5 insertions(+), 6 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/tabstray/ui/tabitems/TabGroupOnboardingItem.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/tabstray/ui/tabitems/TabGroupOnboardingItem.kt
+index bc961ee08fac..71f7c8924420 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/tabstray/ui/tabitems/TabGroupOnboardingItem.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/tabstray/ui/tabitems/TabGroupOnboardingItem.kt
+@@ -28,9 +28,7 @@ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.ui.tooling.preview.PreviewLightDark
+ import androidx.compose.ui.unit.dp
+-import kotlin.time.Duration.Companion.seconds
+ import mozilla.components.compose.base.PromoCard
+-import mozilla.components.ui.animation.AnimatedIllustration
+ import org.mozilla.fenix.R
+ import org.mozilla.fenix.tabstray.TabsTrayTestTag
+ import org.mozilla.fenix.theme.FirefoxTheme
+@@ -59,15 +57,14 @@ fun TabGroupOnboardingGridItem(
+                 .semantics(mergeDescendants = true) {},
+         title = stringResource(R.string.tab_group_onboarding_item_title),
+         illustration = {
+-            AnimatedIllustration(
+-                animationResource = R.raw.mozac_ic_kit_tab_groups_animation,
+-                staticDrawableResource = R.drawable.mozac_ic_kit_tab_groups,
++            // Nexa: a still Nexa illustration instead of Mozilla's animated fox ("Kit").
++            Image(
++                painter = painterResource(R.drawable.mozac_ic_kit_tab_groups),
+                 modifier =
+                     Modifier.height(OnboardingGridItemMinHeight)
+                         .padding(vertical = FirefoxTheme.layout.space.static150)
+                         .testTag(TabsTrayTestTag.TAB_GROUP_ONBOARDING_ILLUSTRATION),
+                 contentDescription = null,
+-                iterationDelay = 8.seconds,
+             )
+         },
+         contentSpacing = 0.dp,
+diff --git a/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml b/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml
+index 9a2bca5e002e..b5bf0ad5906f 100644
+--- a/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml
++++ b/mobile/android/fenix/app/src/main/res/xml/customization_preferences.xml
+@@ -5,10 +5,12 @@
+ <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+     xmlns:app="http://schemas.android.com/apk/res-auto"
+     android:key="@string/pref_key_customization_preference_screen" >
++    <!-- Nexa: the app-icon picker offers Firefox icon variants; hidden. -->
+     <androidx.preference.PreferenceCategory
+         android:layout="@layout/preference_cat_style"
+         android:title="@string/preferences_app_icon"
+         android:key="@string/pref_key_customization_category_app_icon"
++        app:isPreferenceVisible="false"
+         app:allowDividerBelow="false"
+         app:iconSpaceReserved="false">
+         <org.mozilla.fenix.iconpicker.ui.AppIconPreference
+-- 
+2.43.0
+

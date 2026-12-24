@@ -1,0 +1,165 @@
+From 9ca3c3e6f0c2fd0d60c0c427df8243b688cb7b56 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:12:28 +0000
+Subject: [PATCH 17/18] Nexa home: site icons for shortcuts, page picture on
+ the Continue card
+
+Shortcuts with no cached icon (imported or synced history) ask the site itself for /favicon.ico (no
+third-party icon service) instead of showing a letter; the same for the thumbnail fallback. The
+Continue card of a tab not loaded yet (e.g. from Nexa Browser 1.x) shows the page's own preview image
+(og:image / twitter:image, read from the site once, cached in memory), else the screenshot or icon.
+---
+ .../mozilla/fenix/compose/ThumbnailImage.kt   |  1 +
+ .../fenix/home/recenttabs/view/RecentTabs.kt  | 12 ++-
+ .../fenix/home/topsites/TopSitesFavicon.kt    | 15 +++-
+ .../mozilla/fenix/nexa/NexaPreviewImage.kt    | 78 +++++++++++++++++++
+ 4 files changed, 104 insertions(+), 2 deletions(-)
+ create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/compose/ThumbnailImage.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/compose/ThumbnailImage.kt
+index 1dc83569792c..8a1e9ff9e8f8 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/compose/ThumbnailImage.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/compose/ThumbnailImage.kt
+@@ -202,6 +202,7 @@ private fun FallbackContent(
+             Favicon(
+                 url = tabUrl,
+                 size = FallbackIconSize,
++                imageUrl = org.mozilla.fenix.home.topsites.siteFaviconUrl(tabUrl), // Nexa: the site's own favicon
+             )
+         }
+     }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/recenttabs/view/RecentTabs.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/recenttabs/view/RecentTabs.kt
+index 425e957b14b8..23036b5b5747 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/recenttabs/view/RecentTabs.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/recenttabs/view/RecentTabs.kt
+@@ -226,7 +226,17 @@ fun RecentTabImage(
+     tab: RecentTab.Tab,
+     modifier: Modifier = Modifier,
+ ) {
+-    val previewImageUrl = tab.state.content.previewImageUrl
++    // Nexa: a tab not loaded yet (e.g. from Nexa Browser 1.x) has no preview image from the engine; ask the page.
++    val pageUrl = tab.state.content.url
++    val enginePreview = tab.state.content.previewImageUrl
++    val fetchedPreview by androidx.compose.runtime.produceState(
++        initialValue = org.mozilla.fenix.nexa.NexaPreviewImage.cached(pageUrl)?.ifEmpty { null },
++        pageUrl,
++        enginePreview,
++    ) {
++        if (enginePreview.isNullOrEmpty() && value == null) value = org.mozilla.fenix.nexa.NexaPreviewImage.find(pageUrl)
++    }
++    val previewImageUrl = enginePreview?.takeIf { it.isNotEmpty() } ?: fetchedPreview
+ 
+     when {
+         !previewImageUrl.isNullOrEmpty() -> {
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
+index 4dc418e0731a..f6bd2abc9862 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
+@@ -36,6 +36,19 @@ internal fun getTopSitesFavicon(topSite: TopSite): TopSitesFavicon {
+             TopSitesFavicon.ImageUrl(imageUrl = "https://s.yimg.jp/c/icon/s/bsc/2.0/favicon.ico")
+         "https://ameblo.jp/" ->
+             TopSitesFavicon.ImageUrl(imageUrl = "https://stat100.ameba.jp/common_style/img/favicon.ico")
+-        else -> TopSitesFavicon.ImageUrl(imageUrl = null)
++        // Nexa: shortcuts from imported or synced history have no cached icon yet; ask the site itself for its
++        // favicon (no third-party icon service), instead of showing only a letter.
++        else -> TopSitesFavicon.ImageUrl(imageUrl = siteFaviconUrl(topSite.url))
++    }
++}
++
++/** https://example.org/favicon.ico for a web address, or null for anything else. */
++internal fun siteFaviconUrl(url: String): String? {
++    val uri = android.net.Uri.parse(url)
++    val host = uri.host
++    return if ((uri.scheme == "https" || uri.scheme == "http") && !host.isNullOrBlank()) {
++        "${uri.scheme}://$host${if (uri.port > 0) ":" + uri.port else ""}/favicon.ico"
++    } else {
++        null
+     }
+ }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
+new file mode 100644
+index 000000000000..d8ae5833481b
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
+@@ -0,0 +1,78 @@
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++package org.mozilla.fenix.nexa
++
++import android.net.Uri
++import kotlinx.coroutines.Dispatchers
++import kotlinx.coroutines.withContext
++import java.net.HttpURLConnection
++import java.net.URL
++import java.util.Collections
++
++/**
++ * The page's own preview image (og:image / twitter:image) for a tab that has not been loaded in this browser yet,
++ * e.g. tabs brought over from Nexa Browser 1.x. One request to the site itself, no cookies, first 256 KB only;
++ * the answer (also "none") is kept in memory.
++ */
++object NexaPreviewImage {
++    private const val MAX_BYTES = 256 * 1024
++    private const val TIMEOUT_MS = 8000
++    private const val CACHE_SIZE = 64
++    private val cache: MutableMap<String, String> = Collections.synchronizedMap(
++        object : LinkedHashMap<String, String>(CACHE_SIZE, 0.75f, true) {
++            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>) = size > CACHE_SIZE
++        },
++    )
++    private val META = Regex(
++        """<meta\s[^>]*(?:property|name)\s*=\s*["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>""",
++        RegexOption.IGNORE_CASE,
++    )
++    private val CONTENT = Regex("""content\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
++
++    /** The cached answer: null = not asked yet, "" = the page has none. */
++    fun cached(pageUrl: String): String? = cache[pageUrl]
++
++    suspend fun find(pageUrl: String): String? = withContext(Dispatchers.IO) {
++        cache[pageUrl]?.let { return@withContext it.ifEmpty { null } }
++        val found = try {
++            fetch(pageUrl)
++        } catch (_: Exception) {
++            null
++        }
++        cache[pageUrl] = found ?: ""
++        found
++    }
++
++    private fun fetch(pageUrl: String): String? {
++        val uri = Uri.parse(pageUrl)
++        if (uri.scheme != "https" && uri.scheme != "http") return null
++        val conn = URL(pageUrl).openConnection() as HttpURLConnection
++        try {
++            conn.connectTimeout = TIMEOUT_MS
++            conn.readTimeout = TIMEOUT_MS
++            conn.useCaches = false
++            conn.setRequestProperty("Accept", "text/html")
++            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android; Mobile) NexaBrowser")
++            if (conn.responseCode != HttpURLConnection.HTTP_OK) return null
++            if (conn.contentType?.contains("html", ignoreCase = true) == false) return null
++            val buf = ByteArray(MAX_BYTES)
++            var n = 0
++            conn.inputStream.use { s ->
++                while (n < MAX_BYTES) {
++                    val r = s.read(buf, n, MAX_BYTES - n)
++                    if (r < 0) break
++                    n += r
++                }
++            }
++            val head = String(buf, 0, n, Charsets.UTF_8)
++            val tag = META.find(head)?.value ?: return null
++            val raw = CONTENT.find(tag)?.groupValues?.get(1)?.replace("&amp;", "&")?.trim() ?: return null
++            val abs = URL(URL(pageUrl), raw).toString()
++            return abs.takeIf { it.startsWith("https://") || it.startsWith("http://") }
++        } finally {
++            conn.disconnect()
++        }
++    }
++}
+-- 
+2.43.0
+

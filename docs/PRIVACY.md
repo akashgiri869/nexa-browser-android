@@ -15,6 +15,9 @@ Removed or switched off (patches 0001 and 0010):
 | Firebase push | removed |
 | Mozilla image CDN for stories | not used; images load from the publisher |
 | Google Lens | replaced by Nexa Lens (search.nexamail.in/api/lens) |
+| Report broken site (Mozilla webcompat.com: page address, device and add-on details) | removed from the menu |
+| Help, "Learn more", What's new and privacy links (support.mozilla.org, mozilla.org) | open NexaSoft pages: docs/HELP.md, this file, browser.nexamail.in/apps |
+| Built-in search engines other than Nexa (Google, Bing, DuckDuckGo, Wikipedia, ...), trending searches | not offered; people can add their own engine |
 
 Kept, because they protect the person (Mozilla servers, no personal data sent):
 
@@ -30,6 +33,8 @@ Nexa services (search.nexamail.in, releases.nexamail.in):
 - Discover stories (language only), Nexa Lens (the image, when you use Lens).
 - Sign in with Nexa and sync (only when signed in); passwords are end-to-end encrypted with your passphrase.
 - Update check: latest.json every 12 hours.
+- Shortcut icons and Continue-card pictures for pages not loaded in this browser yet (for example tabs
+  brought over from 1.x): the browser asks that site itself for its /favicon.ico and its page preview image.
 
 Still in the code but inert: Google Play install-referrer and advertising-ID libraries are used only by
 Firefox's telemetry and marketing metrics, which are forced off (they cannot be turned on in Settings).

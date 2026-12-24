@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nexa Browser splash icon (Android 12+ splash: 2/3 safe zone). Nexa Browser branding. Copyright NexaSoft. Not covered by the Mozilla trademarks. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M27,27 L39.98,27 L39.98,81.42 L27,81.42 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M27,27 L41.23,27 L68.02,63.84 L68.02,81.42 L66.77,81.42 Z" />
+    <path android:fillColor="#F97316" android:pathData="M68.02,27 L81,27 L81,41.65 L68.02,41.65 Z" />
+    <path android:fillColor="#3B82F6" android:pathData="M68.02,42.07 L81,42.07 L81,81.42 L68.02,81.42 Z" />
+</vector>

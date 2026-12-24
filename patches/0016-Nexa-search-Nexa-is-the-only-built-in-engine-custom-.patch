@@ -1,0 +1,83 @@
+From b5f0cf25ff4c01f24d1f3aeb50f4a364538076b3 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:10:36 +0000
+Subject: [PATCH 16/18] Nexa search: Nexa is the only built-in engine (custom
+ engines stay); no trending searches
+
+Mozilla's region list (Google, Bing, DuckDuckGo, Wikipedia, ...) and topic engines are not offered in the
+search picker or settings; people can still add their own engine. Trending searches are off and the
+option is hidden, so no suggestions come from other engines.
+---
+ .../feature/search/middleware/SearchMiddleware.kt   | 13 +++++++------
+ .../main/java/org/mozilla/fenix/utils/Settings.kt   |  9 ++++-----
+ .../main/res/xml/search_settings_preferences.xml    |  1 +
+ 3 files changed, 12 insertions(+), 11 deletions(-)
+
+diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
+index 8dd8f20d22a8..db40ce615e10 100644
+--- a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
++++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
+@@ -284,21 +284,22 @@ class SearchMiddleware(
+         userChoice: MetadataStorage.UserChoice?,
+         userPrivateChoice: MetadataStorage.UserChoice?,
+     ): SearchAction.SetSearchEnginesAction {
+-        // Nexa: Nexa Search is the first engine and the default in every region (people can choose another).
++        // Nexa: Nexa Search is the only built-in engine, in every region; engines the person adds (custom) stay.
++        // Mozilla's region list (Google, Bing, DuckDuckGo, Wikipedia, ...) is not offered.
+         val nexa = mozilla.components.feature.search.nexa.NexaSearchEngine.engine
+         return SearchAction.SetSearchEnginesAction(
+-            regionSearchEngines = listOf(nexa) + filteredRegionSearchEngines.filter { it.id != nexa.id },
++            regionSearchEngines = listOf(nexa),
+             regionDefaultSearchEngineId = nexa.id,
+             userSelectedSearchEngineId = userChoice?.searchEngineId,
+             userSelectedSearchEngineName = userChoice?.searchEngineName,
+             userSelectedPrivateSearchEngineId = userPrivateChoice?.searchEngineId,
+             userSelectedPrivateSearchEngineName = userPrivateChoice?.searchEngineName,
+             customSearchEngines = customSearchEngines,
+-            hiddenSearchEngines = hiddenSearchEngines,
++            hiddenSearchEngines = emptyList(),
+             disabledSearchEngineIds = disabledSearchEngineIds,
+-            additionalSearchEngines = additionalSearchEngines,
+-            additionalAvailableSearchEngines = additionalAvailableSearchEngines,
+-            regionSearchEnginesOrder = listOf(nexa.id) + regionSearchEngineIds.filter { it != nexa.id },
++            additionalSearchEngines = emptyList(),
++            additionalAvailableSearchEngines = emptyList(),
++            regionSearchEnginesOrder = listOf(nexa.id),
+             searchEnginesConfigurationId = regionBundle.searchEnvironmentId,
+         )
+     }
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index 99a8050d9bd8..ad61a52db20c 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -1788,11 +1788,10 @@ class Settings(
+         )
+ 
+     /** Indicates if the user have enabled trending search in search suggestions. */
+-    internal var trendingSearchSuggestionsEnabled by
+-        booleanPreference(
+-            appContext.getPreferenceKey(R.string.pref_key_show_trending_search_suggestions),
+-            default = true,
+-        )
++    // Nexa: fixed value (privacy), not a user preference.
++    internal var trendingSearchSuggestionsEnabled: Boolean
++        get() = false
++        set(_) {}
+ 
+     /** Indicates if the user have enabled recent search in the search suggestions setting preference. */
+     internal var shouldShowRecentSearchSuggestions by
+diff --git a/mobile/android/fenix/app/src/main/res/xml/search_settings_preferences.xml b/mobile/android/fenix/app/src/main/res/xml/search_settings_preferences.xml
+index 746917ff7865..df1832a4dd05 100644
+--- a/mobile/android/fenix/app/src/main/res/xml/search_settings_preferences.xml
++++ b/mobile/android/fenix/app/src/main/res/xml/search_settings_preferences.xml
+@@ -51,6 +51,7 @@
+             android:defaultValue="true"
+             android:dependency="@string/pref_key_show_search_suggestions"
+             android:key="@string/pref_key_show_trending_search_suggestions"
++            app:isPreferenceVisible="false"
+             android:layout="@layout/checkbox_left_preference"
+             android:title="@string/preferences_show_trending_search_suggestions"
+             app:iconSpaceReserved="false" />
+-- 
+2.43.0
+
