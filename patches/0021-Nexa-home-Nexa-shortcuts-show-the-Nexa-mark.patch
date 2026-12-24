@@ -1,0 +1,34 @@
+From b5c1dd5ef3c61a01c8a247276a82253f82e2e4f7 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:39:32 +0000
+Subject: [PATCH] Nexa home: Nexa shortcuts show the Nexa mark
+
+---
+ .../java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt   | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
+index f6bd2abc9862..84515a7452cc 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/TopSitesFavicon.kt
+@@ -4,6 +4,7 @@
+ 
+ package org.mozilla.fenix.home.topsites
+ 
++import org.mozilla.fenix.R
+ import androidx.annotation.DrawableRes
+ import mozilla.components.feature.top.sites.TopSite
+ 
+@@ -31,6 +32,9 @@ internal fun getTopSitesFavicon(topSite: TopSite): TopSitesFavicon {
+     }
+ 
+     return when (topSite.url) {
++        // Nexa: Nexa's own shortcuts use the built-in Nexa mark (ic_firefox is replaced by it in the rebrand).
++        "https://search.nexamail.in/", "https://search.nexamail.in", "https://mail.nexamail.in/" ->
++            TopSitesFavicon.Drawable(drawableResId = R.drawable.ic_firefox)
+         "https://tenki.jp/" -> TopSitesFavicon.ImageUrl(imageUrl = "https://tenki.jp/favicon.ico")
+         "https://m.yahoo.co.jp/" ->
+             TopSitesFavicon.ImageUrl(imageUrl = "https://s.yimg.jp/c/icon/s/bsc/2.0/favicon.ico")
+-- 
+2.43.0
+

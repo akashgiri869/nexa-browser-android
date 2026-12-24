@@ -1,0 +1,39 @@
+From 3e99823cc404372752f1b54088e47d9ab5f3eb99 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:39:09 +0000
+Subject: [PATCH] Nexa home: the default pinned shortcut is Nexa Search (was
+ Google)
+
+---
+ .../src/main/res/raw/default_pinned_shortcuts.json   | 12 +++---------
+ 1 file changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/res/raw/default_pinned_shortcuts.json b/mobile/android/fenix/app/src/main/res/raw/default_pinned_shortcuts.json
+index 7a1bd1693f80..0adb41143d45 100644
+--- a/mobile/android/fenix/app/src/main/res/raw/default_pinned_shortcuts.json
++++ b/mobile/android/fenix/app/src/main/res/raw/default_pinned_shortcuts.json
+@@ -1,18 +1,12 @@
+ {
+   "data": [
+     {
+-      "url": "https://www.google.com/",
++      "url": "https://search.nexamail.in/",
+       "order": 0,
+-      "title": "Google",
++      "title": "Nexa Search",
+       "schema": 1,
+       "exclude_locales": [],
+-      "exclude_regions": [
+-        "CN",
+-        "RU",
+-        "TR",
+-        "KZ",
+-        "BY"
+-      ],
++      "exclude_regions": [],
+       "include_locales": [],
+       "include_regions": [],
+       "exclude_experiments": [],
+-- 
+2.43.0
+
