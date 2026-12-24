@@ -1,7 +1,7 @@
 From bf4e67b48992bfdf1923de56d48881019925fbac Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:55:10 +0000
-Subject: [PATCH 04/13] Nexa features (1): dangerous-site list from
+Subject: [PATCH 04/14] Nexa features (1): dangerous-site list from
  search.nexamail.in, checked before each top-level load
 
 Same list and protocol as Nexa Browser 1.1: 4-byte SHA-256 host prefixes on the phone (refreshed every
@@ -23,7 +23,7 @@ malware/phishing warning page. Offline: the page loads (checked again next time)
  create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
 
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
-index 81166bea95..2d0d14893e 100644
+index 81166bea9558..2d0d14893e00 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
 @@ -58,6 +58,38 @@ class AppRequestInterceptor(
@@ -66,7 +66,7 @@ index 81166bea95..2d0d14893e 100644
          return listOf(
                  services.appLinksInterceptor,
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
-index a1b93d90cd..476e0423f4 100644
+index a1b93d90cd9c..476e0423f426 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/FenixApplication.kt
 @@ -272,6 +272,9 @@ open class FenixApplication : Application(), Provider, ThemeProvider {
@@ -81,7 +81,7 @@ index a1b93d90cd..476e0423f4 100644
              val stop = SystemClock.elapsedRealtimeNanos()
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt
 new file mode 100644
-index 0000000000..db8557f9f7
+index 000000000000..db8557f9f745
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Hosts.kt
 @@ -0,0 +1,75 @@
@@ -162,7 +162,7 @@ index 0000000000..db8557f9f7
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
 new file mode 100644
-index 0000000000..e040525e9f
+index 000000000000..e040525e9f30
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
 @@ -0,0 +1,18 @@
@@ -186,7 +186,7 @@ index 0000000000..e040525e9f
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt
 new file mode 100644
-index 0000000000..2009184643
+index 000000000000..200918464304
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaApi.kt
 @@ -0,0 +1,94 @@
@@ -286,7 +286,7 @@ index 0000000000..2009184643
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt
 new file mode 100644
-index 0000000000..56c4b04134
+index 000000000000..56c4b0413480
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaSafety.kt
 @@ -0,0 +1,102 @@
@@ -394,7 +394,7 @@ index 0000000000..56c4b04134
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
 new file mode 100644
-index 0000000000..56dfaa6c2c
+index 000000000000..56dfaa6c2cd4
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SafetyPrefixes.kt
 @@ -0,0 +1,59 @@

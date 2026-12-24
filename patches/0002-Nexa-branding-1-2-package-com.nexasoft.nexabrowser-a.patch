@@ -1,7 +1,7 @@
 From 3be319eb5df09331e7d96d92afe4418e3631b799 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:52:35 +0000
-Subject: [PATCH 02/13] Nexa branding (1/2): package com.nexasoft.nexabrowser,
+Subject: [PATCH 02/14] Nexa branding (1/2): package com.nexasoft.nexabrowser,
  app name, deep links, no Mozilla onboarding pages
 
 - release build: applicationId com.nexasoft.nexabrowser (same as Nexa Browser 1.x, so it updates in
@@ -23,7 +23,7 @@ Subject: [PATCH 02/13] Nexa branding (1/2): package com.nexasoft.nexabrowser,
  9 files changed, 30 insertions(+), 23 deletions(-)
 
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index 8f8f1a9b6b..fe9668484a 100644
+index 8f8f1a9b6bb2..fe9668484a79 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
 @@ -48,7 +48,7 @@ android {
@@ -47,7 +47,7 @@ index 8f8f1a9b6b..fe9668484a 100644
              manifestPlaceholders.putAll([
                      // This release type is meant to replace Firefox (Release channel) and therefore needs to inherit
 diff --git a/mobile/android/fenix/app/src/beta/res/values/static_strings.xml b/mobile/android/fenix/app/src/beta/res/values/static_strings.xml
-index 18bddf2c9e..3d195a2b73 100644
+index 18bddf2c9e98..3d195a2b7342 100644
 --- a/mobile/android/fenix/app/src/beta/res/values/static_strings.xml
 +++ b/mobile/android/fenix/app/src/beta/res/values/static_strings.xml
 @@ -4,5 +4,5 @@
@@ -58,7 +58,7 @@ index 18bddf2c9e..3d195a2b73 100644
 +    <string name="app_name" translatable="false">Nexa Browser</string>
  </resources>
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/onboarding/view/OnboardingMapper.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/onboarding/view/OnboardingMapper.kt
-index caf20fdfc5..1625677133 100644
+index caf20fdfc563..16256771339d 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/onboarding/view/OnboardingMapper.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/onboarding/view/OnboardingMapper.kt
 @@ -23,6 +23,8 @@ internal fun Collection<OnboardingCardData>.toPageUiData(
@@ -83,7 +83,7 @@ index caf20fdfc5..1625677133 100644
 +    OnboardingCardType.SYNC_PAIRING,
 +)
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
-index 501e3500d4..ba921a7b98 100644
+index 501e3500d4ee..ba921a7b9829 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 @@ -723,12 +723,10 @@ class Settings(
@@ -120,7 +120,7 @@ index 501e3500d4..ba921a7b98 100644
      /** Returns true if the terms of use feature flag is enabled */
      var isTermsOfUsePromptEnabled by
 diff --git a/mobile/android/fenix/app/src/main/res/values/static_strings.xml b/mobile/android/fenix/app/src/main/res/values/static_strings.xml
-index cffaf2f5fb..8ad7f59dbc 100644
+index cffaf2f5fb2d..8ad7f59dbc60 100644
 --- a/mobile/android/fenix/app/src/main/res/values/static_strings.xml
 +++ b/mobile/android/fenix/app/src/main/res/values/static_strings.xml
 @@ -4,8 +4,8 @@
@@ -135,7 +135,7 @@ index cffaf2f5fb..8ad7f59dbc 100644
      <!-- Preference for developers -->
      <string name="preference_leakcanary" translatable="false">LeakCanary</string>
 diff --git a/mobile/android/fenix/app/src/nightly/res/values/static_strings.xml b/mobile/android/fenix/app/src/nightly/res/values/static_strings.xml
-index 9e477567e5..3d195a2b73 100644
+index 9e477567e5c7..3d195a2b7342 100644
 --- a/mobile/android/fenix/app/src/nightly/res/values/static_strings.xml
 +++ b/mobile/android/fenix/app/src/nightly/res/values/static_strings.xml
 @@ -4,5 +4,5 @@
@@ -146,7 +146,7 @@ index 9e477567e5..3d195a2b73 100644
 +    <string name="app_name" translatable="false">Nexa Browser</string>
  </resources>
 diff --git a/mobile/android/fenix/app/src/release/res/values/colors.xml b/mobile/android/fenix/app/src/release/res/values/colors.xml
-index 25c95838db..aad840784a 100644
+index 25c95838db84..aad840784ac0 100644
 --- a/mobile/android/fenix/app/src/release/res/values/colors.xml
 +++ b/mobile/android/fenix/app/src/release/res/values/colors.xml
 @@ -3,5 +3,5 @@
@@ -157,7 +157,7 @@ index 25c95838db..aad840784a 100644
 +    <color name="ic_launcher_background">#0B0F1A</color>
  </resources>
 diff --git a/mobile/android/fenix/app/src/release/res/values/static_strings.xml b/mobile/android/fenix/app/src/release/res/values/static_strings.xml
-index c13e4d4525..3d195a2b73 100644
+index c13e4d45252d..3d195a2b7342 100644
 --- a/mobile/android/fenix/app/src/release/res/values/static_strings.xml
 +++ b/mobile/android/fenix/app/src/release/res/values/static_strings.xml
 @@ -4,5 +4,5 @@
@@ -168,7 +168,7 @@ index c13e4d4525..3d195a2b73 100644
 +    <string name="app_name" translatable="false">Nexa Browser</string>
  </resources>
 diff --git a/mobile/android/fenix/app/src/release/res/xml/shortcuts.xml b/mobile/android/fenix/app/src/release/res/xml/shortcuts.xml
-index 31d6b91379..f4b2293c77 100644
+index 31d6b91379cb..f4b2293c77de 100644
 --- a/mobile/android/fenix/app/src/release/res/xml/shortcuts.xml
 +++ b/mobile/android/fenix/app/src/release/res/xml/shortcuts.xml
 @@ -11,7 +11,7 @@

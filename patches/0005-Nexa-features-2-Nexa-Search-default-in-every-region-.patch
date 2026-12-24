@@ -1,7 +1,7 @@
 From 9c236200086c11fbc3e0ff1d2187fa80bf864da7 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:57:05 +0000
-Subject: [PATCH 05/13] Nexa features (2): Nexa Search default in every region,
+Subject: [PATCH 05/14] Nexa features (2): Nexa Search default in every region,
  with autocomplete from search.nexamail.in
 
 Nexa (https://search.nexamail.in/?q=) is the first engine and the region default; suggestions come
@@ -15,7 +15,7 @@ available. No Mozilla location service is used (no MLS token: region lookup is o
  create mode 100644 mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
 
 diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
-index ed72a1204b..8dd8f20d22 100644
+index ed72a1204b6d..8dd8f20d22a8 100644
 --- a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
 +++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/middleware/SearchMiddleware.kt
 @@ -284,9 +284,11 @@ class SearchMiddleware(
@@ -43,7 +43,7 @@ index ed72a1204b..8dd8f20d22 100644
      }
 diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
 new file mode 100644
-index 0000000000..82d137a9b5
+index 000000000000..82d137a9b59b
 --- /dev/null
 +++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/nexa/NexaSearchEngine.kt
 @@ -0,0 +1,60 @@
@@ -108,7 +108,7 @@ index 0000000000..82d137a9b5
 +    }
 +}
 diff --git a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
-index 6921e8cb2e..d3a3f6123f 100644
+index 6921e8cb2e98..d3a3f6123f1a 100644
 --- a/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
 +++ b/mobile/android/android-components/components/feature/search/src/main/java/mozilla/components/feature/search/suggestions/Parser.kt
 @@ -52,6 +52,8 @@ internal val qwantResponseParser = buildQwantParser()

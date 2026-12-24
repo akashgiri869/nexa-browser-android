@@ -1,0 +1,1068 @@
+From bddd80ee4cfe4ef82a3ce4f0f4d601be338081c3 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 01:59:25 +0000
+Subject: [PATCH 14/14] Nexa strings in India's 22 scheduled languages (machine
+ translation, checked: keys, placeholders, brand name)
+
+---
+ .../src/main/res/values-as/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../main/res/values-b+brx/nexa_strings.xml    | 40 +++++++++++++++++++
+ .../main/res/values-b+doi/nexa_strings.xml    | 40 +++++++++++++++++++
+ .../main/res/values-b+kok/nexa_strings.xml    | 40 +++++++++++++++++++
+ .../main/res/values-b+mai/nexa_strings.xml    | 40 +++++++++++++++++++
+ .../main/res/values-b+mni/nexa_strings.xml    | 40 +++++++++++++++++++
+ .../src/main/res/values-bn/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../main/res/values-gu-rIN/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../main/res/values-hi-rIN/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-kn/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-ks/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-ml/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-mr/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-ne/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-or/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../main/res/values-pa-rIN/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-sa/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-sat/nexa_strings.xml  | 40 +++++++++++++++++++
+ .../src/main/res/values-sd/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-ta/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-te/nexa_strings.xml   | 40 +++++++++++++++++++
+ .../src/main/res/values-ur/nexa_strings.xml   | 40 +++++++++++++++++++
+ 22 files changed, 880 insertions(+)
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-as/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-b+brx/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-b+doi/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-b+kok/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-b+mai/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-b+mni/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-bn/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-gu-rIN/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-hi-rIN/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-kn/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-ks/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-ml/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-mr/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-ne/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-or/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-pa-rIN/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-sa/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-sat/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-sd/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-ta/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-te/nexa_strings.xml
+ create mode 100644 mobile/android/fenix/app/src/main/res/values-ur/nexa_strings.xml
+
+diff --git a/mobile/android/fenix/app/src/main/res/values-as/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-as/nexa_strings.xml
+new file mode 100644
+index 000000000000..aebcc27a8c5d
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-as/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Assamese (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa একাউণ্ট</string>
++    <string name="nexa_account_summary">বুকমাৰ্ক, হিষ্ট্ৰী, টেব, ছেটিংছ আৰু পাছৱৰ্ড ছিংক কৰিবলৈ Nexa-ৰ সৈতে ছাইন ইন কৰক</string>
++    <string name="nexa_account_signed_in_as">%1$s হিচাপে ছাইন ইন কৰা হৈছে</string>
++    <string name="nexa_account_not_signed_in">ছাইন ইন কৰা নাই। আপোনাৰ তথ্য এই ফোনটোতে থাকিব।</string>
++    <string name="nexa_account_sign_in">Nexa-ৰ সৈতে ছাইন ইন কৰক</string>
++    <string name="nexa_account_sync_now">এতিয়াই ছিংক কৰক</string>
++    <string name="nexa_account_last_sync">শেষ ছিংক: %1$s</string>
++    <string name="nexa_account_never_synced">এতিয়ালৈকে ছিংক কৰা হোৱা নাই</string>
++    <string name="nexa_account_sync_problem">ছিংকৰ সমস্যা: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">বুকমাৰ্কসমূহ</string>
++    <string name="nexa_account_sync_history">হিষ্ট্ৰী</string>
++    <string name="nexa_account_sync_tabs">খোলা টেবসমূহ</string>
++    <string name="nexa_account_sync_settings">ছেটিংছ</string>
++    <string name="nexa_account_passwords">পাছৱৰ্ডসমূহ (এণ্ড-টু-এণ্ড এনক্ৰিপ্টেড)</string>
++    <string name="nexa_account_passwords_explain">পাছৱৰ্ডসমূহ কেৱল আপুনি জনা ছিংক পাছফ্ৰেজৰ জৰিয়তে এই ফোনত এনক্ৰিপ্ট কৰা হয়। Nexa-ই এইবোৰ পঢ়িব নোৱাৰে। আপোনাৰ আন ফোনসমূহত একেটা পাছফ্ৰেজ ব্যৱহাৰ কৰক।</string>
++    <string name="nexa_account_set_passphrase">ছিংক পাছফ্ৰেজ ছেট কৰক</string>
++    <string name="nexa_account_passphrase_hint">ছিংক পাছফ্ৰেজ (নূন্যতম ৮টা আখৰ)</string>
++    <string name="nexa_account_passphrase_short">নূন্যতম ৮টা আখৰ ব্যৱহাৰ কৰক।</string>
++    <string name="nexa_account_stop_passwords">পাছৱৰ্ড ছিংক কৰা বন্ধ কৰক</string>
++    <string name="nexa_account_remote_tabs">আপোনাৰ আন ডিভাইচৰ টেবসমূহ</string>
++    <string name="nexa_account_no_remote_tabs">এতিয়ালৈকে আন ডিভাইচৰ কোনো টেব নাই।</string>
++    <string name="nexa_account_sign_out">ছাইন আউট</string>
++    <string name="nexa_account_sign_out_delete">ছাইন আউট কৰক আৰু ছিংক কৰা তথ্য মচি পেলাওক</string>
++    <string name="nexa_account_sign_out_delete_confirm">ই Nexa-ৰ চাৰ্ভাৰৰ পৰা আপোনাৰ ছিংক কৰা বুকমাৰ্ক, হিষ্ট্ৰী, টেব, ছেটিংছ আৰু পাছৱৰ্ডসমূহ মচি পেলাব। আপোনাৰ ফোনত থকা কপিকেইটা থাকি যাব। আগবাঢ়িবনে?</string>
++    <string name="nexa_account_signed_in_toast">Nexa-ৰ সৈতে ছাইন ইন কৰা হ\'ল। ছিংক হৈ আছে…</string>
++    <string name="nexa_ok">ঠিক আছে</string>
++    <string name="nexa_cancel">বাতিল কৰক</string>
++    <string name="nexa_import_done">Nexa Browser 1.x-ৰ পৰা আপোনাৰ বুকমাৰ্ক, হিষ্ট্ৰী আৰু পাছৱৰ্ডসমূহ ইয়ালৈ অনা হ\'ল।</string>
++    <string name="nexa_import_cookies_note">ৱেবছাইটসমূহে আপোনাক আকৌ এবাৰ ছাইন ইন কৰিবলৈ ক\'ব: নতুন ব্ৰাউজাৰ ইঞ্জিনটোৱে পুৰণিটোৰ কুকিজ পঢ়িব নোৱাৰে।</string>
++    <string name="nexa_update_title">আপডেট উপলব্ধ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s প্ৰস্তুত। ইয়াক ডাউনল\'ড কৰক, তাৰ পিছত ইনষ্টল কৰিবলৈ ফাইলটো খোলক।</string>
++    <string name="nexa_update_download">ডাউনল\'ড</string>
++    <string name="nexa_update_later">পাছত</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-b+brx/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-b+brx/nexa_strings.xml
+new file mode 100644
+index 000000000000..e9384973e653
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-b+brx/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Bodo (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa एखाउन्ट</string>
++    <string name="nexa_account_summary">बुकमार्कफोर, जारिमिन, टेबफोर, सेटिंसफोर आरो पासवर्डफोरखौ सिंख्रनाइज खालाम्नो Nexa जों साइन इन खालाम</string>
++    <string name="nexa_account_signed_in_as">%1$s महरै साइन इन खालामबाय</string>
++    <string name="nexa_account_not_signed_in">साइन इन खालामाखै। नोंथांनि डेटाया बे फनावनो थागोन।</string>
++    <string name="nexa_account_sign_in">Nexa जों साइन इन खालाम</string>
++    <string name="nexa_account_sync_now">दा सिंख्रनाइज खालाम</string>
++    <string name="nexa_account_last_sync">जोबथा सिंख्रनाइज खालामनाय: %1$s</string>
++    <string name="nexa_account_never_synced">दासिमबो सिंख्रनाइज खालामाखै</string>
++    <string name="nexa_account_sync_problem">सिंंख्रनाइज खालामनायाव जेंना: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्कफोर</string>
++    <string name="nexa_account_sync_history">जारिमिन</string>
++    <string name="nexa_account_sync_tabs">खेवनाय टेबफोर</string>
++    <string name="nexa_account_sync_settings">सेटिंसफोर</string>
++    <string name="nexa_account_passwords">पासवर्डफोर (सोमोंदो-सिम-सोमोंदो एनक्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">पासवर्डफोरखौ नोंथांनि मिथिनाय सिंख पासफ्रेजजों बे फनाव एनक्रिप्ट खालामनाय जायो। Nexa आ बेफोरखौ फरायनो हाया। नोंथांनि गुबुन फनाव बे समान पासफ्रेजखौ बाहाय।</string>
++    <string name="nexa_account_set_passphrase">सिंख पासफ्रेज सेट खालाम</string>
++    <string name="nexa_account_passphrase_hint">सिंख पासफ्रेज (कमसेकम 8 हांखो)</string>
++    <string name="nexa_account_passphrase_short">कमसेकम 8 हांखो बाहाय।</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंख्रनाइज खालामनायखौ हबथे</string>
++    <string name="nexa_account_remote_tabs">नोंथांनि गुबुन डिभाइसफोराव थानाय टेबफोर</string>
++    <string name="nexa_account_no_remote_tabs">गुबुन डिभाइसफोरनिफ्राय जेबो टेब गैया।</string>
++    <string name="nexa_account_sign_out">साइन आउट</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट खालाम आरो सिंख खालामनाय डेटाखौ हुउस्रा</string>
++    <string name="nexa_account_sign_out_delete_confirm">बेयो Nexa नि सार्भारनिफ्राय नोंथांनि सिंख खालामनाय बुकमार्क, जारिमिन, टेबफोर, सेटिंस आरो पासवर्डफोरखौ हुउस्रामगोन। नोंथांनि फनफोराव थानाय कपिफोरा थागोन। सालायबाय थानो?</string>
++    <string name="nexa_account_signed_in_toast">Nexa जों साइन इन खालामबाय। सिंख्रनाइज जाबाय दङ’…</string>
++    <string name="nexa_ok">ओके</string>
++    <string name="nexa_cancel">केन्सिल</string>
++    <string name="nexa_import_done">Nexa Browser 1.x निफ्राय नोंथांनि बुकमार्क, जारिमिन आरो पासवर्डफोरा बेयाव दङ’।</string>
++    <string name="nexa_import_cookies_note">वेबसाइतफोरा नोंथांखौ आरोबाव खेबसे साइन इन खालामनो होगोन: गोदान ब्राउजार इन्जिना गोजामनि कुकिजफोरखौ फरायनो हाया।</string>
++    <string name="nexa_update_title">आपदेत मोन्नाय जाबाय</string>
++    <string name="nexa_update_message">Nexa Browser %1$s आ थियारि जाबाय। बेखौ दाउनलद खालाम, आरो इनस्तल खालाम्नो थाखाय फाइलखौ खेव।</string>
++    <string name="nexa_update_download">दाउनलद</string>
++    <string name="nexa_update_later">उनाव</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-b+doi/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-b+doi/nexa_strings.xml
+new file mode 100644
+index 000000000000..64029efc5756
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-b+doi/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Dogri (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाता</string>
++    <string name="nexa_account_summary">बुकमार्क, इतिहास, टैब, सेटिंग्स ते पासवर्ड सिंक करने लेई Nexa कन्ने साइन इन करो</string>
++    <string name="nexa_account_signed_in_as">%1$s दे रूप \'च साइन इन</string>
++    <string name="nexa_account_not_signed_in">साइन इन नहीं ऐ। तुआडा डेटा इसी फोन पर र्हैगा।</string>
++    <string name="nexa_account_sign_in">Nexa कन्ने साइन इन करो</string>
++    <string name="nexa_account_sync_now">हूँएं सिंक करो</string>
++    <string name="nexa_account_last_sync">आखरी वार सिंक कीता गया: %1$s</string>
++    <string name="nexa_account_never_synced">अजें तगर सिंक नहीं कीता गया</string>
++    <string name="nexa_account_sync_problem">सिंक समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्क</string>
++    <string name="nexa_account_sync_history">इतिहास</string>
++    <string name="nexa_account_sync_tabs">खुल्ले टैब</string>
++    <string name="nexa_account_sync_settings">सेटिंग्स</string>
++    <string name="nexa_account_passwords">पासवर्ड (एंड-टू-एंड एन्क्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">पासवर्ड इस फोन पर सिंक पासफ्रेज कन्ने एन्क्रिप्ट कीते गेदे न जिह्ड़ा सिर्फ तुसें गी पता ऐ। Nexa इन्हें गी पढ़ी नहीं सकदा। अपने दूए फोनें पर भी एही पासफ्रेज वरतो।</string>
++    <string name="nexa_account_set_passphrase">सिंक पासफ्रेज सेट करो</string>
++    <string name="nexa_account_passphrase_hint">सिंक पासफ्रेज (घट्टो-घट्ट 8 अक्षर)</string>
++    <string name="nexa_account_passphrase_short">घट्टो-घट्ट 8 अक्षरें दी वरतों करो।</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंक करना बंद करो</string>
++    <string name="nexa_account_remote_tabs">तुआड़े दूए डिवाइसें पर टैब</string>
++    <string name="nexa_account_no_remote_tabs">अजें दूए डिवाइसें थ्‍है कोई टैब नहीं ऐ।</string>
++    <string name="nexa_account_sign_out">साइन आउट करो</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट करो ते सिंक कीता डेटा मिटाओ</string>
++    <string name="nexa_account_sign_out_delete_confirm">इह् Nexa दे सर्वर थ्‍है तुआड़े सिंक कीते बुकमार्क, इतिहास, टैब, सेटिंग्स ते पासवर्ड मिटाई देग। तुआड़े फोनें पर दी कॉपी र्हैगी। अगे बधना ऐ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa कन्ने साइन इन होई गया। सिंक होआ करदा ऐ…</string>
++    <string name="nexa_ok">ठीक ऐ</string>
++    <string name="nexa_cancel">रद्द करो</string>
++    <string name="nexa_import_done">Nexa Browser 1.x थ्‍है तुआड़े बुकमार्क, इतिहास ते पासवर्ड इत्थे न।</string>
++    <string name="nexa_import_cookies_note">वेबसाइटें गी तुसें गी इक वार फिर साइन इन करने लेई आखना पौग: नया ब्राउजर इंजन पुराने दे कुकीज नहीं पढ़ी सकदा।</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध ऐ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तैयार ऐ। इगी डाउनलोड करो, फिर इंस्टॉल करने लेई फाइल खोलो।</string>
++    <string name="nexa_update_download">डाउनलोड करो</string>
++    <string name="nexa_update_later">बाद \'च</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-b+kok/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-b+kok/nexa_strings.xml
+new file mode 100644
+index 000000000000..4314b0b5c6b7
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-b+kok/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Konkani (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खातें</string>
++    <string name="nexa_account_summary">बुकमार्क, इतिहास, टॅब, सेटिंग्ज आनी पासवर्ड सिंक करपाक Nexa वाटेन सायनाइन करात</string>
++    <string name="nexa_account_signed_in_as">%1$s म्हूण सायनाइन जालां</string>
++    <string name="nexa_account_not_signed_in">सायनाइन करूंक ना. तुमचो डेटा ह्याच फोनाव्हर उरता.</string>
++    <string name="nexa_account_sign_in">Nexa वाटेन सायनाइन करात</string>
++    <string name="nexa_account_sync_now">आतां सिंक करात</string>
++    <string name="nexa_account_last_sync">निमाणे कडेन सिंक केल्लें: %1$s</string>
++    <string name="nexa_account_never_synced">अजून सिंक करूंक ना</string>
++    <string name="nexa_account_sync_problem">सिंक समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्क</string>
++    <string name="nexa_account_sync_history">इतिहास</string>
++    <string name="nexa_account_sync_tabs">उगते टॅब</string>
++    <string name="nexa_account_sync_settings">सेटिंग्ज</string>
++    <string name="nexa_account_passwords">पासवर्ड (एन्ड-टू-एन्ड एन्क्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">पासवर्ड ह्या फोनार सिंक पासफ्रेज वरवीं एन्क्रिप्ट केल्ले आसात जो फकत तुमकां खबर आसा. Nexa ते वाचूंक शकना. तुमच्या हेर फोनानी तोच पासफ्रेज वापरात.</string>
++    <string name="nexa_account_set_passphrase">सिंक पासफ्रेज सेट करात</string>
++    <string name="nexa_account_passphrase_hint">सिंक पासफ्रेज (उणेच 8 अक्षरां)</string>
++    <string name="nexa_account_passphrase_short">उणेत उणे 8 अक्षरां वापरात.</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंक करप थांबयात</string>
++    <string name="nexa_account_remote_tabs">तुमच्या हेर साधनांवले टॅब</string>
++    <string name="nexa_account_no_remote_tabs">अजून हेर साधनांवल्यान कसलेच टॅब नात.</string>
++    <string name="nexa_account_sign_out">सायनाऊट करात</string>
++    <string name="nexa_account_sign_out_delete">सायनाऊट करात आनी सिंक केल्लो डेटा मोडून उडयात</string>
++    <string name="nexa_account_sign_out_delete_confirm">हाका लागून Nexa च्या सर्व्हरावरल्यान तुमचे सिंक केल्ले बुकमार्क, इतिहास, टॅब, सेटिंग्ज आनी पासवर्ड मोडून उडटले. तुमच्या फोनार आशिल्ल्यो प्रती उरतल्यो. फुडें वचूंचे?</string>
++    <string name="nexa_account_signed_in_toast">Nexa वाटेन सायनाइन जालां. सिंक जाता…</string>
++    <string name="nexa_ok">ओके</string>
++    <string name="nexa_cancel">रद्द करात</string>
++    <string name="nexa_import_done">Nexa Browser 1.x वले तुमचे बुकमार्क, इतिहास आनी पासवर्ड हांगा आसात.</string>
++    <string name="nexa_import_cookies_note">वेबसायटी तुमकां एकदां परतून सायनाइन करपाक सांगतल्यो: नवें ब्राउझर इंजिन जुने कुकीज वाचूंक शकना.</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध आसा</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तयार आसा. तें डाऊनलोड करात, आनी मागीर इंस्टॉल करपाक फाईल उगडात.</string>
++    <string name="nexa_update_download">डाऊनलोड करात</string>
++    <string name="nexa_update_later">मागीर</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-b+mai/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-b+mai/nexa_strings.xml
+new file mode 100644
+index 000000000000..8e3c4e034e24
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-b+mai/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Maithili (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाता</string>
++    <string name="nexa_account_summary">बुकमार्क, इतिहास, टैब, सेटिंग्स आ पासवर्ड सिंक करबाक लेल Nexa सँ साइन इन करू</string>
++    <string name="nexa_account_signed_in_as">%1$s के रूप मे साइन इन अछि</string>
++    <string name="nexa_account_not_signed_in">साइन इन नहि अछि। अहाँक डेटा ई फोन पर रहत।</string>
++    <string name="nexa_account_sign_in">Nexa सँ साइन इन करू</string>
++    <string name="nexa_account_sync_now">अखने सिंक करू</string>
++    <string name="nexa_account_last_sync">अंतिम सिंक: %1$s</string>
++    <string name="nexa_account_never_synced">अखनो धरि सिंक नहि भेल</string>
++    <string name="nexa_account_sync_problem">सिंक समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्क</string>
++    <string name="nexa_account_sync_history">इतिहास</string>
++    <string name="nexa_account_sync_tabs">खुलल टैब</string>
++    <string name="nexa_account_sync_settings">सेटिंग्स</string>
++    <string name="nexa_account_passwords">पासवर्ड (एंड-टू-एंड एन्क्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">ई फोन पर पासवर्ड सिंक पासफ्रेज सँ एन्क्रिप्टेड अछि जे खाली अहाँ जानैत छी। Nexa एकरा नहि पढ़ि सकैत अछि। अपन आन फोन परो इहे पासफ्रेजक उपयोग करू।</string>
++    <string name="nexa_account_set_passphrase">सिंक पासफ्रेज सेट करू</string>
++    <string name="nexa_account_passphrase_hint">सिंक पासफ्रेज (कम सँ कम 8 अक्षर)</string>
++    <string name="nexa_account_passphrase_short">कम सँ कम 8 अक्षरक उपयोग करू।</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंक करब बंद करू</string>
++    <string name="nexa_account_remote_tabs">अहाँक आन डिवाइस पर टैब</string>
++    <string name="nexa_account_no_remote_tabs">अखनो धरि आन डिवाइस सँ कोनो टैब नहि अछि।</string>
++    <string name="nexa_account_sign_out">साइन आउट करू</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट करू आ सिंक कएल डेटा हटाऊ</string>
++    <string name="nexa_account_sign_out_delete_confirm">ई Nexa के सर्वर सँ अहाँक सिंक कएल गेल बुकमार्क, इतिहास, टैब, सेटिंग्स आ पासवर्ड हटा देत। अहाँक फोन परक कॉपी रहत। जारी रखब?</string>
++    <string name="nexa_account_signed_in_toast">Nexa सँ साइन इन भ\' गेल। सिंक भ\' रहल अछि…</string>
++    <string name="nexa_ok">ठीक अछि</string>
++    <string name="nexa_cancel">रद्द करू</string>
++    <string name="nexa_import_done">Nexa Browser 1.x सँ अहाँक बुकमार्क, इतिहास आ पासवर्ड एतए अछि।</string>
++    <string name="nexa_import_cookies_note">वेबसाइट सभ अहाँ सँ एक बेर फेर साइन इन करबाक लेल कहत: नया ब्राउजर इंजन पुराना ब्राउजरक कुकीज नहि पढ़ि सकैत अछि।</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध अछि</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तैयार अछि। एकरा डाउनलोड करू, फिर इंस्टॉल करबाक लेल फाइल खोलू।</string>
++    <string name="nexa_update_download">डाउनलोड करू</string>
++    <string name="nexa_update_later">बाद मे</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-b+mni/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-b+mni/nexa_strings.xml
+new file mode 100644
+index 000000000000..cb101bca34ec
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-b+mni/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Manipuri (Meitei) (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa একাউন্ট</string>
++    <string name="nexa_account_summary">বুকমার্ক, হিস্ট্রি, টেপ, সেটিং অমসুং পাসৱার্ডশিং সিঙ্ক তৌনবগীদমক Nexa গা লোয়ননা সাইন ইন তৌবীয়ু</string>
++    <string name="nexa_account_signed_in_as">%1$s ওইনা সাইন ইন তৌরে</string>
++    <string name="nexa_account_not_signed_in">সাইন ইন তৌদ্রি। অদোমগী দেতা ফোন অসিদহে লৈগনি।</string>
++    <string name="nexa_account_sign_in">Nexa গা লোয়ননা সাইন ইন তৌবীয়ু</string>
++    <string name="nexa_account_sync_now">হৌজিক সিঙ্ক তৌবীয়ু</string>
++    <string name="nexa_account_last_sync">অরোইবা সিঙ্ক তৌখিবা: %1$s</string>
++    <string name="nexa_account_never_synced">হৌজিকফাওবা সিঙ্ক তৌদ্রি</string>
++    <string name="nexa_account_sync_problem">সিঙ্ক তৌবদা সমস্যা লৈরে: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">বুকমার্কশিং</string>
++    <string name="nexa_account_sync_history">হিস্ট্রি</string>
++    <string name="nexa_account_sync_tabs">হাংদুনা লৈবা টেপশিং</string>
++    <string name="nexa_account_sync_settings">সেটিংশিং</string>
++    <string name="nexa_account_passwords">পাসৱার্ডশিং (এন্ড-টু-এন্ড এনক্রিপ্টেড)</string>
++    <string name="nexa_account_passwords_explain">পাসৱার্ডশিং অসি অদোম খক্তনা খঙবা সিঙ্ক পাসফ্রেজ অমগা লোয়ননা ফোন অসিদা এনক্রিপ্ট তৌই। Nexa না মখোয়বুতু পাবা ঙমদে। অদোমগী অতৈ ফোনশিংদশু পাসফ্রেজ অদুমক শিজিন্নবীয়ু।</string>
++    <string name="nexa_account_set_passphrase">সিঙ্ক পাসফ্রেজ সেত তৌবীয়ু</string>
++    <string name="nexa_account_passphrase_hint">সিঙ্ক পাসফ্রেজ (য়ামদ্রবদা ময়েক ৮)</string>
++    <string name="nexa_account_passphrase_short">য়ামদ্রবদা ময়েক ৮ শিজিন্নবীয়ু।</string>
++    <string name="nexa_account_stop_passwords">পাসৱার্ড সিঙ্ক তৌবা লেপবীয়ু</string>
++    <string name="nexa_account_remote_tabs">অদোমগী অতৈ দিভাইসশিংদা লৈবা টেপশিং</string>
++    <string name="nexa_account_no_remote_tabs">অতৈ দিভাইসশিংদগী হৌজিকফাওবা টেপ লৈত্রি।</string>
++    <string name="nexa_account_sign_out">সাইন আউত</string>
++    <string name="nexa_account_sign_out_delete">সাইন আউত তৌবীয়ু অমসুং সিঙ্ক তৌখিবা দেতা মুতথোকপীয়ু</string>
++    <string name="nexa_account_sign_out_delete_confirm">অসিনা Nexa গী সর্বর্দগী অদোমগী সিঙ্ক তৌখিবা বুকমার্ক, হিস্ট্রি, টেপ, সেটিং অমসুং পাসৱার্ডশিং মুতথোক্লগনি। অদোমগী ফোনশিংদা লৈবা কোপীশিংদি অদুম লৈহৌগনি। মখা চত্থবরা?</string>
++    <string name="nexa_account_signed_in_toast">Nexa গা লোয়ননা সাইন ইন তৌরে। সিঙ্ক তৌরি…</string>
++    <string name="nexa_ok">য়ারে</string>
++    <string name="nexa_cancel">কেন্সেল</string>
++    <string name="nexa_import_done">Nexa Browser 1.x দগী অদোমগী বুকমার্ক, হিস্ট্রি অমসুং পাসৱার্ডশিং অসোমদা লৈরে।</string>
++    <string name="nexa_import_cookies_note">ৱেবসাইটশিংনা অদোমবু অমুক হন্না সাইন ইন তৌনবা খংহনলগনি: অনৌবা ব্রাউজর ইঞ্জিন অসিনা অরিবা অদুগী কুকিজশিং পাবা ঙমদে।</string>
++    <string name="nexa_update_title">অপদেত ফংলে</string>
++    <string name="nexa_update_message">Nexa Browser %1$s শেম-শারৰে। অদু দাউনলোদ তৌবীয়ু, অদুদগী ইন্সতোল তৌনবগীদমক ফাইল অদু হাংবীয়ু।</string>
++    <string name="nexa_update_download">দাউনলোদ</string>
++    <string name="nexa_update_later">তুংদা</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-bn/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-bn/nexa_strings.xml
+new file mode 100644
+index 000000000000..504c9f1d9068
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-bn/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Bengali (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa অ্যাকাউন্ট</string>
++    <string name="nexa_account_summary">বুকমার্ক, ইতিহাস, ট্যাব, সেটিংস এবং পাসওয়ার্ড সিঙ্ক করতে Nexa-এ সাইন ইন করুন</string>
++    <string name="nexa_account_signed_in_as">%1$s হিসেবে সাইন ইন করা আছে</string>
++    <string name="nexa_account_not_signed_in">সাইন ইন করা নেই। আপনার ডেটা এই ফোনেই থাকবে।</string>
++    <string name="nexa_account_sign_in">Nexa দিয়ে সাইন ইন করুন</string>
++    <string name="nexa_account_sync_now">এখনই সিঙ্ক করুন</string>
++    <string name="nexa_account_last_sync">সর্বশেষ সিঙ্ক: %1$s</string>
++    <string name="nexa_account_never_synced">এখনও সিঙ্ক করা হয়নি</string>
++    <string name="nexa_account_sync_problem">সিঙ্ক সমস্যা: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">বুকমার্ক</string>
++    <string name="nexa_account_sync_history">ইতিহাস</string>
++    <string name="nexa_account_sync_tabs">খোলা ট্যাব</string>
++    <string name="nexa_account_sync_settings">সেটিংস</string>
++    <string name="nexa_account_passwords">পাসওয়ার্ড (এন্ড-টু-এন্ড এনক্রিপ্ট করা)</string>
++    <string name="nexa_account_passwords_explain">পাসওয়ার্ডগুলো এই ফোনে একটি সিঙ্ক পাসফ্রেজ দিয়ে এনক্রিপ্ট করা হয় যা কেবল আপনিই জানেন। Nexa এগুলো পড়তে পারে না। আপনার অন্যান্য ফোনেও একই পাসফ্রেজ ব্যবহার করুন।</string>
++    <string name="nexa_account_set_passphrase">সিঙ্ক পাসফ্রেজ সেট করুন</string>
++    <string name="nexa_account_passphrase_hint">সিঙ্ক পাসফ্রেজ (কমপক্ষে ৮টি অক্ষর)</string>
++    <string name="nexa_account_passphrase_short">কমপক্ষে ৮টি অক্ষর ব্যবহার করুন।</string>
++    <string name="nexa_account_stop_passwords">পাসওয়ার্ড সিঙ্ক বন্ধ করুন</string>
++    <string name="nexa_account_remote_tabs">অন্যান্য ডিভাইসের ট্যাব</string>
++    <string name="nexa_account_no_remote_tabs">অন্য কোনো ডিভাইস থেকে এখনও ট্যাব আসেনি।</string>
++    <string name="nexa_account_sign_out">সাইন আউট করুন</string>
++    <string name="nexa_account_sign_out_delete">সাইন আউট করুন এবং সিঙ্ক করা ডেটা মুছে ফেলুন</string>
++    <string name="nexa_account_sign_out_delete_confirm">এটি Nexa-এর সার্ভার থেকে আপনার সিঙ্ক করা বুকমার্ক, ইতিহাস, ট্যাব, সেটিংস এবং পাসওয়ার্ড মুছে ফেলবে। আপনার ফোনের কপিগুলো থেকে যাবে। চালিয়ে যাবেন?</string>
++    <string name="nexa_account_signed_in_toast">Nexa-এ সাইন ইন করা হয়েছে। সিঙ্ক করা হচ্ছে…</string>
++    <string name="nexa_ok">ঠিক আছে</string>
++    <string name="nexa_cancel">বাতিল করুন</string>
++    <string name="nexa_import_done">Nexa Browser 1.x থেকে আপনার বুকমার্ক, ইতিহাস এবং পাসওয়ার্ড যুক্ত করা হয়েছে।</string>
++    <string name="nexa_import_cookies_note">ওয়েবসাইটগুলো আপনাকে একবারের জন্য আবার সাইন ইন করতে বলবে: নতুন ব্রাউজার ইঞ্জিন পুরোনোটির কুকি পড়তে পারে না।</string>
++    <string name="nexa_update_title">আপডেট পাওয়া যাচ্ছে</string>
++    <string name="nexa_update_message">Nexa Browser %1$s প্রস্তুত। এটি ডাউনলোড করুন, তারপর ইনস্টল করতে ফাইলটি খুলুন।</string>
++    <string name="nexa_update_download">ডাউনলোড</string>
++    <string name="nexa_update_later">পরে</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-gu-rIN/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-gu-rIN/nexa_strings.xml
+new file mode 100644
+index 000000000000..6a91c2ac2d27
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-gu-rIN/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Gujarati (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa એકાઉન્ટ</string>
++    <string name="nexa_account_summary">બુકમાર્ક્સ, હિસ્ટ્રી, ટેબ્સ, સેટિંગ્સ અને પાસવર્ડ્સ સિંક કરવા માટે Nexa સાથે સાઇન ઇન કરો</string>
++    <string name="nexa_account_signed_in_as">%1$s તરીકે સાઇન ઇન થયેલ છે</string>
++    <string name="nexa_account_not_signed_in">સાઇન ઇન નથી કર્યું. તમારો ડેટા આ ફોનમાં જ રહેશે.</string>
++    <string name="nexa_account_sign_in">Nexa સાથે સાઇન ઇન કરો</string>
++    <string name="nexa_account_sync_now">હવે સિંક કરો</string>
++    <string name="nexa_account_last_sync">છેલ્લે સિંક કર્યું: %1$s</string>
++    <string name="nexa_account_never_synced">હજી સુધી સિંક કર્યું નથી</string>
++    <string name="nexa_account_sync_problem">સિંક સમસ્યા: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">બુકમાર્ક્સ</string>
++    <string name="nexa_account_sync_history">હિસ્ટ્રી</string>
++    <string name="nexa_account_sync_tabs">ઓપન ટેબ્સ</string>
++    <string name="nexa_account_sync_settings">સેટિંગ્સ</string>
++    <string name="nexa_account_passwords">પાસવર્ડ્સ (એન્ડ-ટુ-એન્ડ એન્ક્રિપ્ટેડ)</string>
++    <string name="nexa_account_passwords_explain">આ ફોન પર ફક્ત તમે જ જાણતા હોવ તેવા સિંક પાસફ્રેઝ સાથે પાસવર્ડ્સ એન્ક્રિપ્ટ થયેલ છે. Nexa તેમને વાંચી શકતું નથી. તમારા અન્ય ફોન પર પણ તે જ પાસફ્રેઝનો ઉપયોગ કરો.</string>
++    <string name="nexa_account_set_passphrase">સિંક પાસફ્રેઝ સેટ કરો</string>
++    <string name="nexa_account_passphrase_hint">સિંક પાસફ્રેઝ (ઓછામાં ઓછા 8 અક્ષરો)</string>
++    <string name="nexa_account_passphrase_short">ઓછામાં ઓછા 8 અક્ષરોનો ઉપયોગ કરો.</string>
++    <string name="nexa_account_stop_passwords">પાસવર્ડ્સ સિંક કરવાનું બંધ કરો</string>
++    <string name="nexa_account_remote_tabs">તમારા અન્ય ઉપકરણો પરની ટેબ્સ</string>
++    <string name="nexa_account_no_remote_tabs">અન્ય ઉપકરણોમાંથી હજુ સુધી કોઈ ટેબ્સ નથી.</string>
++    <string name="nexa_account_sign_out">સાઇન આઉટ</string>
++    <string name="nexa_account_sign_out_delete">સાઇન આઉટ કરો અને સિંક થયેલ ડેટા કાઢી નાખો</string>
++    <string name="nexa_account_sign_out_delete_confirm">આનાથી Nexa ના સર્વર પરથી તમારા સિંક થયેલા બુકમાર્ક્સ, હિસ્ટ્રી, ટેબ્સ, સેટિંગ્સ અને પાસવર્ડ્સ ડિલીટ થઈ જશે. તમારા ફોન પરની કૉપિ રહેશે. ચાલુ રાખવું છે?</string>
++    <string name="nexa_account_signed_in_toast">Nexa સાથે સાઇન ઇન કર્યું. સિંક થઈ રહ્યું છે…</string>
++    <string name="nexa_ok">ઓકે</string>
++    <string name="nexa_cancel">રદ કરો</string>
++    <string name="nexa_import_done">Nexa Browser 1.x માંથી તમારા બુકમાર્ક્સ, હિસ્ટ્રી અને પાસવર્ડ્સ અહીં છે.</string>
++    <string name="nexa_import_cookies_note">વેબસાઇટ્સ તમને એકવાર ફરીથી સાઇન ઇન કરવા માટે પૂછશે: નવું બ્રાઉઝર એન્જિન જૂના બ્રાઉઝરની કૂકીઝ વાંચી શકતું નથી.</string>
++    <string name="nexa_update_title">અપડેટ ઉપલબ્ધ છે</string>
++    <string name="nexa_update_message">Nexa Browser %1$s તૈયાર છે. તેને ડાઉનલોડ કરો, પછી ઇન્સ્ટોલ કરવા માટે ફાઇલ ખોલો.</string>
++    <string name="nexa_update_download">ડાઉનલોડ કરો</string>
++    <string name="nexa_update_later">પછીથી</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-hi-rIN/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-hi-rIN/nexa_strings.xml
+new file mode 100644
+index 000000000000..ed7cb9ba158f
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-hi-rIN/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Hindi (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाता</string>
++    <string name="nexa_account_summary">बुकमार्क, हिस्ट्री, टैब, सेटिंग्स और पासवर्ड सिंक करने के लिए Nexa से साइन इन करें</string>
++    <string name="nexa_account_signed_in_as">%1$s के रूप में साइन इन हैं</string>
++    <string name="nexa_account_not_signed_in">साइन इन नहीं हैं। आपका डेटा इसी फ़ोन पर रहेगा।</string>
++    <string name="nexa_account_sign_in">Nexa से साइन इन करें</string>
++    <string name="nexa_account_sync_now">अभी सिंक करें</string>
++    <string name="nexa_account_last_sync">अंतिम बार सिंक हुआ: %1$s</string>
++    <string name="nexa_account_never_synced">अभी तक सिंक नहीं हुआ</string>
++    <string name="nexa_account_sync_problem">सिंक समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्क</string>
++    <string name="nexa_account_sync_history">हिस्ट्री</string>
++    <string name="nexa_account_sync_tabs">खुले टैब</string>
++    <string name="nexa_account_sync_settings">सेटिंग्स</string>
++    <string name="nexa_account_passwords">पासवर्ड (एंड-टू-एंड एन्क्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">पासवर्ड इस फ़ोन पर सिंक पासफ़्रेज़ से एन्क्रिप्ट किए जाते हैं जो केवल आपको पता है। Nexa इन्हें नहीं पढ़ सकता। अपने अन्य फ़ोन पर भी इसी पासफ़्रेज़ का उपयोग करें।</string>
++    <string name="nexa_account_set_passphrase">सिंक पासफ़्रेज़ सेट करें</string>
++    <string name="nexa_account_passphrase_hint">सिंक पासफ़्रेज़ (कम से कम 8 अक्षर)</string>
++    <string name="nexa_account_passphrase_short">कम से कम 8 अक्षरों का उपयोग करें।</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंक करना बंद करें</string>
++    <string name="nexa_account_remote_tabs">आपके अन्य डिवाइस पर खुले टैब</string>
++    <string name="nexa_account_no_remote_tabs">अन्य डिवाइस से अभी कोई टैब नहीं है।</string>
++    <string name="nexa_account_sign_out">साइन आउट करें</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट करें और सिंक डेटा हटाएं</string>
++    <string name="nexa_account_sign_out_delete_confirm">यह Nexa के सर्वर से आपके सिंक किए गए बुकमार्क, हिस्ट्री, टैब, सेटिंग्स और पासवर्ड हटा देगा। आपके फ़ोन पर मौजूद प्रतियां बनी रहेंगी। क्या आप आगे बढ़ना चाहते हैं?</string>
++    <string name="nexa_account_signed_in_toast">Nexa में साइन इन हो गए। सिंक हो रहा है…</string>
++    <string name="nexa_ok">ठीक है</string>
++    <string name="nexa_cancel">रद्द करें</string>
++    <string name="nexa_import_done">Nexa Browser 1.x से आपके बुकमार्क, हिस्ट्री और पासवर्ड यहाँ मौजूद हैं।</string>
++    <string name="nexa_import_cookies_note">वेबसाइटें आपसे एक बार फिर से साइन इन करने को कहेंगी: नया ब्राउज़र इंजन पुराने ब्राउज़र की कुकीज़ नहीं पढ़ सकता।</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध है</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तैयार है। इसे डाउनलोड करें, फिर इंस्टॉल करने के लिए फ़ाइल खोलें।</string>
++    <string name="nexa_update_download">डाउनलोड करें</string>
++    <string name="nexa_update_later">बाद में</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-kn/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-kn/nexa_strings.xml
+new file mode 100644
+index 000000000000..3322cb5d8297
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-kn/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Kannada (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa ಖಾತೆ</string>
++    <string name="nexa_account_summary">ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು, ಇತಿಹಾಸ, ಟ್ಯಾಬ್‌ಗಳು, ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಸಿಂಕ್ ಮಾಡಲು Nexa ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
++    <string name="nexa_account_signed_in_as">%1$s ಆಗಿ ಸೈನ್ ಇನ್ ಮಾಡಲಾಗಿದೆ</string>
++    <string name="nexa_account_not_signed_in">ಸೈನ್ ಇನ್ ಆಗಿಲ್ಲ. ನಿಮ್ಮ ಡೇಟಾ ಈ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಯುತ್ತದೆ.</string>
++    <string name="nexa_account_sign_in">Nexa ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
++    <string name="nexa_account_sync_now">ಈಗ ಸಿಂಕ್ ಮಾಡಿ</string>
++    <string name="nexa_account_last_sync">ಕೊನೆಯದಾಗಿ ಸಿಂಕ್ ಮಾಡಿದ್ದು: %1$s</string>
++    <string name="nexa_account_never_synced">ಇನ್ನೂ ಸಿಂಕ್ ಆಗಿಲ್ಲ</string>
++    <string name="nexa_account_sync_problem">ಸಿಂಕ್ ಸಮಸ್ಯೆ: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು</string>
++    <string name="nexa_account_sync_history">ಇತಿಹಾಸ</string>
++    <string name="nexa_account_sync_tabs">ತೆರೆದ ಟ್ಯಾಬ್‌ಗಳು</string>
++    <string name="nexa_account_sync_settings">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
++    <string name="nexa_account_passwords">ಪಾಸ್‌ವರ್ಡ್‌ಗಳು (ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗಿದೆ)</string>
++    <string name="nexa_account_passwords_explain">ನಿಮಗೆ ಮಾತ್ರ ತಿಳಿದಿರುವ ಸಿಂಕ್ ಪಾಸ್‌ಫ್ರೇಸ್‌ನೊಂದಿಗೆ ಈ ಫೋನ್‌ನಲ್ಲಿ ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಲಾಗುತ್ತದೆ. Nexa ಇವುಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ. ನಿಮ್ಮ ಇತರ ಫೋನ್‌ಗಳಲ್ಲಿಯೂ ಇದೇ ಪಾಸ್‌ಫ್ರೇಸ್ ಬಳಸಿ.</string>
++    <string name="nexa_account_set_passphrase">ಸಿಂಕ್ ಪಾಸ್‌ಫ್ರೇಸ್ ಹೊಂದಿಸಿ</string>
++    <string name="nexa_account_passphrase_hint">ಸಿಂಕ್ ಪಾಸ್‌ಫ್ರೇಸ್ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು)</string>
++    <string name="nexa_account_passphrase_short">ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳನ್ನು ಬಳಸಿ.</string>
++    <string name="nexa_account_stop_passwords">ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಸಿಂಕ್ ಮಾಡುವುದನ್ನು ನಿಲ್ಲಿಸಿ</string>
++    <string name="nexa_account_remote_tabs">ನಿಮ್ಮ ಇತರ ಸಾಧನಗಳಲ್ಲಿನ ಟ್ಯಾಬ್‌ಗಳು</string>
++    <string name="nexa_account_no_remote_tabs">ಇತರ ಸಾಧನಗಳಿಂದ ಇನ್ನೂ ಯಾವುದೇ ಟ್ಯಾಬ್‌ಗಳಿಲ್ಲ.</string>
++    <string name="nexa_account_sign_out">ಸೈನ್ ಔಟ್</string>
++    <string name="nexa_account_sign_out_delete">ಸೈನ್ ಔಟ್ ಮಾಡಿ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಿದ ಡೇಟಾವನ್ನು ಅಳಿಸಿ</string>
++    <string name="nexa_account_sign_out_delete_confirm">ಇದು Nexa ಸರ್ವರ್‌ನಿಂದ ನಿಮ್ಮ ಸಿಂಕ್ ಮಾಡಲಾದ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು, ಇತಿಹಾಸ, ಟ್ಯಾಬ್‌ಗಳು, ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳನ್ನು ಅಳಿಸುತ್ತದೆ. ನಿಮ್ಮ ಫೋನ್‌ಗಳಲ್ಲಿನ ಪ್ರತಿಗಳು ಉಳಿಯುತ್ತವೆ. ಮುಂದುವರಿಸಬೇಕೇ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಆಗಿದೆ. ಸಿಂಕ್ ಆಗುತ್ತಿದೆ…</string>
++    <string name="nexa_ok">ಸರಿ</string>
++    <string name="nexa_cancel">ರದ್ದುಮಾಡಿ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x ನಿಂದ ನಿಮ್ಮ ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು, ಇತಿಹಾಸ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಇಲ್ಲಿವೆ.</string>
++    <string name="nexa_import_cookies_note">ವೆಬ್‌ಸೈಟ್‌ಗಳು ಒಮ್ಮೆ ಮತ್ತೆ ಸೈನ್ ಇನ್ ಮಾಡಲು ಕೇಳುತ್ತವೆ: ಹೊಸ ಬ್ರೌಸರ್ ಇಂಜಿನ್‌ಗೆ ಹಳೆಯದರ ಕುಕೀಗಳನ್ನು ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
++    <string name="nexa_update_title">ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s ಸಿದ್ಧವಾಗಿದೆ. ಅದನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, ನಂತರ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಲು ಫೈಲ್ ತೆರೆಯಿರಿ.</string>
++    <string name="nexa_update_download">ಡೌನ್‌ಲೋಡ್</string>
++    <string name="nexa_update_later">ನಂತರ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-ks/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-ks/nexa_strings.xml
+new file mode 100644
+index 000000000000..73cf78533970
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-ks/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Kashmiri (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa اکاؤنٹ</string>
++    <string name="nexa_account_summary">بُک مارک، ہسٹری، ٹیب، سیٹنگس تہٕ پاس ورڈ سنک کرنے باپتھ کرو Nexa سٟتؠ سائن ان</string>
++    <string name="nexa_account_signed_in_as">%1$s کس طورس پؠٹھ سائن ان</string>
++    <string name="nexa_account_not_signed_in">سائن ان چھنہٕ۔ تُہند ڈیٹا روزِ اَتھ فونَس پؠٹھ۔</string>
++    <string name="nexa_account_sign_in">Nexa سٟتؠ کرو سائن ان</string>
++    <string name="nexa_account_sync_now">وُنیکِہ کرو سنک</string>
++    <string name="nexa_account_last_sync">ٲخِری لَٹہِ سنک کورمُت: %1$s</string>
++    <string name="nexa_account_never_synced">وُنہِ کینٛہہ چھنہٕ سنک گومُت</string>
++    <string name="nexa_account_sync_problem">سنک مَسلہٕ: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">بُک مارک</string>
++    <string name="nexa_account_sync_history">ہسٹری</string>
++    <string name="nexa_account_sync_tabs">کُھلِتھ ٹیب</string>
++    <string name="nexa_account_sync_settings">سیٹنگس</string>
++    <string name="nexa_account_passwords">پاس ورڈ (اینڈ-ٹو-اینڈ اینکرپٹِڈ)</string>
++    <string name="nexa_account_passwords_explain">پاس ورڈ چھِ اَتھ فونَس پؠٹھ اَکھ سنک پاس فریج سٟتؠ اینکرپٹ گژھان یُس صِرِف تُہیہِ معلوم چھُ۔ Nexa ہؠکن نہٕ تِم پَرِتھ۔ بَاقیہِ فونَن پؠٹھ تہِ تِیوہَے پاس فریج اِستِعمال کرو۔</string>
++    <string name="nexa_account_set_passphrase">سنک پاس فریج کرو سیٹ</string>
++    <string name="nexa_account_passphrase_hint">سنک پاس فریج (کم از کم 8 اَکھچَر)</string>
++    <string name="nexa_account_passphrase_short">کم از کم 8 اَکھچَر اِستِعمال کرو۔</string>
++    <string name="nexa_account_stop_passwords">پاس ورڈ سنک کرُن کرو بَند</string>
++    <string name="nexa_account_remote_tabs">تُہندؠن باقی ڈِوائِسَن پؠٹھ ٹیب</string>
++    <string name="nexa_account_no_remote_tabs">وُنہِ کینٛہہ باقی ڈِوائِسَن پؠٹھ کانہہ ٹیب چھنہٕ۔</string>
++    <string name="nexa_account_sign_out">سائن آؤٹ</string>
++    <string name="nexa_account_sign_out_delete">سائن آؤٹ کرو تہٕ سنک گومُت ڈیٹا کرو ڈِلیٹ</string>
++    <string name="nexa_account_sign_out_delete_confirm">اَمی سٟتؠ گژھِ تُہند سنک گومُت بُک مارک، ہسٹری، ٹیب، سیٹنگس تہٕ پاس ورڈ Nexa کِس سَرور پؠٹھہٕ ڈِلیٹ۔ تُہندؠن فونَن پؠٹھ موجود کاپی روٗزَن۔ آگے بَڈِیو؟</string>
++    <string name="nexa_account_signed_in_toast">Nexa سٟتؠ سائن ان گومُت۔ سنک گژھان چھُ…</string>
++    <string name="nexa_ok">ٹھیک چھُ</string>
++    <string name="nexa_cancel">مَنسُوخ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x پؠٹھہٕ تُہندؠ بُک مارک، ہسٹری تہٕ پاس ورڈ چھِ یِتین۔</string>
++    <string name="nexa_import_cookies_note">ویب سائٹہٕ دِین تُہیہِ اَکھ لَٹہِ دوُبارہ سائن ان کرنے باپتھ: نۆو برائوزر اِنجَن ہؠکن نہٕ پُرانؠن کُکیزَن پَرِتھ۔</string>
++    <string name="nexa_update_title">اپڈیٹ چھُ دَستیاب</string>
++    <string name="nexa_update_message">Nexa Browser %1$s چھُ تیار۔ اَتھ کرو ڈاوُن لوڈ، اَمہِ پَتہٕ کرو اِنسٹال کرنے باپتھ فائل اۆپن۔</string>
++    <string name="nexa_update_download">ڈاوُن لوڈ</string>
++    <string name="nexa_update_later">پَتہٕ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-ml/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-ml/nexa_strings.xml
+new file mode 100644
+index 000000000000..2d16732d2579
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-ml/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Malayalam (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa അക്കൗണ്ട്</string>
++    <string name="nexa_account_summary">ബുക്ക്‌മാർക്കുകൾ, ഹിസ്റ്ററി, ടാബുകൾ, ക്രമീകരണങ്ങൾ, പാസ്‌വേഡുകൾ എന്നിവ സിങ്ക് ചെയ്യാൻ Nexa ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക</string>
++    <string name="nexa_account_signed_in_as">%1$s ആയി സൈൻ ഇൻ ചെയ്തു</string>
++    <string name="nexa_account_not_signed_in">സൈൻ ഇൻ ചെയ്തിട്ടില്ല. നിങ്ങളുടെ ഡാറ്റ ഈ ഫോണിൽ തന്നെ തുടരും.</string>
++    <string name="nexa_account_sign_in">Nexa ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യുക</string>
++    <string name="nexa_account_sync_now">ഇപ്പോൾ സിങ്ക് ചെയ്യുക</string>
++    <string name="nexa_account_last_sync">അവസാനം സിങ്ക് ചെയ്തത്: %1$s</string>
++    <string name="nexa_account_never_synced">ഇതുവരെ സിങ്ക് ചെയ്തിട്ടില്ല</string>
++    <string name="nexa_account_sync_problem">സിങ്ക് ചെയ്യുന്നതിൽ പ്രശ്നം: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">ബുക്ക്‌മാർക്കുകൾ</string>
++    <string name="nexa_account_sync_history">ഹിസ്റ്ററി</string>
++    <string name="nexa_account_sync_tabs">തുറന്ന ടാബുകൾ</string>
++    <string name="nexa_account_sync_settings">ക്രമീകരണങ്ങൾ</string>
++    <string name="nexa_account_passwords">പാസ്‌വേഡുകൾ (എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്തത്)</string>
++    <string name="nexa_account_passwords_explain">നിങ്ങൾക്ക് മാത്രം അറിയാവുന്ന സിങ്ക് പാസ്‌ഫ്രെയ്സ് ഉപയോഗിച്ച് പാസ്‌വേഡുകൾ ഈ ഫോണിൽ എൻക്രിപ്റ്റ് ചെയ്തിരിക്കുന്നു. Nexa-യ്ക്ക് ഇവ വായിക്കാൻ കഴിയില്ല. നിങ്ങളുടെ മറ്റ് ഫോണുകളിലും ഇതേ പാസ്‌ഫ്രെയ്സ് ഉപയോഗിക്കുക.</string>
++    <string name="nexa_account_set_passphrase">സിങ്ക് പാസ്‌ഫ്രെയ്സ് സജ്ജീകരിക്കുക</string>
++    <string name="nexa_account_passphrase_hint">സിങ്ക് പാസ്‌ഫ്രെയ്സ് (കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ)</string>
++    <string name="nexa_account_passphrase_short">കുറഞ്ഞത് 8 അക്ഷരങ്ങൾ ഉപയോഗിക്കുക.</string>
++    <string name="nexa_account_stop_passwords">പാസ്‌വേഡുകൾ സിങ്ക് ചെയ്യുന്നത് നിർത്തുക</string>
++    <string name="nexa_account_remote_tabs">മറ്റ് ഉപകരണങ്ങളിലെ ടാബുകൾ</string>
++    <string name="nexa_account_no_remote_tabs">മറ്റ് ഉപകരണങ്ങളിൽ നിന്ന് ടാബുകളൊന്നും ഇതുവരെയില്ല.</string>
++    <string name="nexa_account_sign_out">സൈൻ ഔട്ട്</string>
++    <string name="nexa_account_sign_out_delete">സൈൻ ഔട്ട് ചെയ്ത് സിങ്ക് ചെയ്ത ഡാറ്റ ഇല്ലാതാക്കുക</string>
++    <string name="nexa_account_sign_out_delete_confirm">ഇത് Nexa-യുടെ സെർവറിൽ നിന്നുള്ള നിങ്ങളുടെ സിങ്ക് ചെയ്ത ബുക്ക്‌മാർക്കുകൾ, ഹിസ്റ്ററി, ടാബുകൾ, ക്രമീകരണങ്ങൾ, പാസ്‌വേഡുകൾ എന്നിവ ഇല്ലാതാക്കും. ഫോണുകളിലെ കോപ്പികൾ നിലനിൽക്കും. തുടരണമോ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്തു. സിങ്ക് ചെയ്യുന്നു…</string>
++    <string name="nexa_ok">ശരി</string>
++    <string name="nexa_cancel">റദ്ദാക്കുക</string>
++    <string name="nexa_import_done">Nexa Browser 1.x-ൽ നിന്നുള്ള നിങ്ങളുടെ ബുക്ക്‌മാർക്കുകളും ഹിസ്റ്ററിയും പാസ്‌വേഡുകളും ഇവിടെ ലഭ ലഭ്യമാണ്.</string>
++    <string name="nexa_import_cookies_note">വെബ്‌സൈറ്റുകളിൽ വീണ്ടും ഒരു തവണ സൈൻ ഇൻ ചെയ്യേണ്ടി വരും: പുതിയ ബ്രൗസർ എഞ്ചിന് പഴയ എഞ്ചിന്റെ കുക്കികൾ വായിക്കാൻ കഴിയില്ല.</string>
++    <string name="nexa_update_title">അപ്‌ഡേറ്റ് ലഭ്യമാണ്</string>
++    <string name="nexa_update_message">Nexa Browser %1$s ലഭ്യമാണ്. ഡൗൺലോഡ് ചെയ്ത ശേഷം ഇൻസ്റ്റാൾ ചെയ്യാൻ ഫയൽ തുറക്കുക.</string>
++    <string name="nexa_update_download">ഡൗൺലോഡ്</string>
++    <string name="nexa_update_later">പിന്നീട്</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-mr/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-mr/nexa_strings.xml
+new file mode 100644
+index 000000000000..6a51dd804d08
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-mr/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Marathi (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाते</string>
++    <string name="nexa_account_summary">बुकमार्क, इतिहास, टॅब, सेटिंग्ज आणि पासवर्ड सिंक करण्यासाठी Nexa सह साइन इन करा</string>
++    <string name="nexa_account_signed_in_as">%1$s म्हणून साइन इन केले आहे</string>
++    <string name="nexa_account_not_signed_in">साइन इन केलेले नाही. तुमचा डेटा या फोनवरच राहील.</string>
++    <string name="nexa_account_sign_in">Nexa सह साइन इन करा</string>
++    <string name="nexa_account_sync_now">आत्ता सिंक करा</string>
++    <string name="nexa_account_last_sync">शेवटचे सिंक: %1$s</string>
++    <string name="nexa_account_never_synced">अद्याप सिंक केलेले नाही</string>
++    <string name="nexa_account_sync_problem">सिंक समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्क</string>
++    <string name="nexa_account_sync_history">इतिहास</string>
++    <string name="nexa_account_sync_tabs">उघडलेले टॅब</string>
++    <string name="nexa_account_sync_settings">सेटिंग्ज</string>
++    <string name="nexa_account_passwords">पासवर्ड (एंड-टू-एंड एनक्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">या फोनवर पासवर्ड केवळ तुम्हाला माहिती असलेल्या सिंक पासफ्रेझने एनक्रिप्ट केले जातात. Nexa ते वाचू शकत नाही. तुमच्या इतर फोनवर तोच पासफ्रेझ वापरा.</string>
++    <string name="nexa_account_set_passphrase">सिंक पासफ्रेझ सेट करा</string>
++    <string name="nexa_account_passphrase_hint">सिंक पासफ्रेझ (किमान 8 अक्षरे)</string>
++    <string name="nexa_account_passphrase_short">किमान 8 अक्षरे वापरा.</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिंक करणे थांबवा</string>
++    <string name="nexa_account_remote_tabs">तुमच्या इतर उपकरणांवरील टॅब</string>
++    <string name="nexa_account_no_remote_tabs">इतर उपकरणांवरून अद्याप कोणतेही टॅब नाहीत.</string>
++    <string name="nexa_account_sign_out">साइन आउट करा</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट करा आणि सिंक केलेला डेटा हटवा</string>
++    <string name="nexa_account_sign_out_delete_confirm">यामुळे Nexa च्या सर्व्हरवरून तुमचे सिंक केलेले बुकमार्क, इतिहास, टॅब, सेटिंग्ज आणि पासवर्ड हटवले जातील. तुमच्या फोनवरील प्रती तशाच राहतील. पुढे जायचे?</string>
++    <string name="nexa_account_signed_in_toast">Nexa सह साइन इन केले. सिंक होत आहे…</string>
++    <string name="nexa_ok">ठीक आहे</string>
++    <string name="nexa_cancel">रद्द करा</string>
++    <string name="nexa_import_done">Nexa Browser 1.x मधील तुमचे बुकमार्क, इतिहास आणि पासवर्ड येथे आले आहेत.</string>
++    <string name="nexa_import_cookies_note">वेबसाइट्स तुम्हाला पुन्हा एकदा साइन इन करण्यास सांगतील: नवीन ब्राउझर इंजिन जुन्या इंजिनच्या कुकीज वाचू शकत नाही.</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध आहे</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तयार आहे. ते डाउनलोड करा आणि इन्स्टॉल करण्यासाठी फाईल उघडा.</string>
++    <string name="nexa_update_download">डाउनलोड करा</string>
++    <string name="nexa_update_later">नंतर</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-ne/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-ne/nexa_strings.xml
+new file mode 100644
+index 000000000000..5e9803444257
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-ne/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Nepali (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाता</string>
++    <string name="nexa_account_summary">बुकमार्क, इतिहास, ट्याब, सेटिङ र पासवर्डहरू सिङ्क गर्न Nexa मा साइन इन गर्नुहोस्</string>
++    <string name="nexa_account_signed_in_as">%1$s को रूपमा साइन इन गरिएको छ</string>
++    <string name="nexa_account_not_signed_in">साइन इन गरिएको छैन। तपाईंको डेटा यसै फोनमा रहन्छ।</string>
++    <string name="nexa_account_sign_in">Nexa मा साइन इन गर्नुहोस्</string>
++    <string name="nexa_account_sync_now">अहिले सिङ्क गर्नुहोस्</string>
++    <string name="nexa_account_last_sync">अन्तिम पटक सिङ्क गरिएको: %1$s</string>
++    <string name="nexa_account_never_synced">अझै सिङ्क गरिएको छैन</string>
++    <string name="nexa_account_sync_problem">सिङ्क समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">बुकमार्कहरू</string>
++    <string name="nexa_account_sync_history">इतिहास</string>
++    <string name="nexa_account_sync_tabs">खुला ट्याबहरू</string>
++    <string name="nexa_account_sync_settings">सेटिङहरू</string>
++    <string name="nexa_account_passwords">पासवर्डहरू (इन्ड-टु-इन्ड इन्क्रिप्टेड)</string>
++    <string name="nexa_account_passwords_explain">पासवर्डहरू यस फोनमा केवल तपाईंलाई मात्र थाहा हुने सिङ्क पासफ्रेजद्वारा इन्क्रिप्ट हुन्छन्। Nexa ले ती पढ्न सक्दैन। आफ्ना अन्य फोनहरूमा पनि सोही पासफ्रेज प्रयोग गर्नुहोस्।</string>
++    <string name="nexa_account_set_passphrase">सिङ्क पासफ्रेज सेट गर्नुहोस्</string>
++    <string name="nexa_account_passphrase_hint">सिङ्क पासफ्रेज (कमसेकम ८ अक्षर)</string>
++    <string name="nexa_account_passphrase_short">कमसेकम ८ अक्षर प्रयोग गर्नुहोस्।</string>
++    <string name="nexa_account_stop_passwords">पासवर्ड सिङ्क गर्न बन्द गर्नुहोस्</string>
++    <string name="nexa_account_remote_tabs">तपाईंका अन्य यन्त्रहरूका ट्याबहरू</string>
++    <string name="nexa_account_no_remote_tabs">अझै अन्य यन्त्रहरूबाट कुनै ट्याबहरू आएका छैनन्।</string>
++    <string name="nexa_account_sign_out">साइन आउट गर्नुहोस्</string>
++    <string name="nexa_account_sign_out_delete">साइन आउट गर्नुहोस् र सिङ्क गरिएको डेटा मेटाउनुहोस्</string>
++    <string name="nexa_account_sign_out_delete_confirm">यसले Nexa को सर्भरबाट तपाईंका सिङ्क गरिएका बुकमार्क, इतिहास, ट्याब, सेटिङ र पासवर्डहरू मेटाउँछ। तपाईंका फोनहरूमा भएका प्रतिलिपिहरू भने रहनेछन्। जारी राख्न चाहनुहुन्छ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa मा साइन इन गरियो। सिङ्क हुँदैछ…</string>
++    <string name="nexa_ok">ठिक छ</string>
++    <string name="nexa_cancel">रद्द गर्नुहोस्</string>
++    <string name="nexa_import_done">Nexa Browser 1.x बाट तपाईंका बुकमार्क, इतिहास र पासवर्डहरू यहाँ उपलब्ध छन्।</string>
++    <string name="nexa_import_cookies_note">वेबसाइटहरूले तपाईंलाई एक पटक पुनः साइन इन गर्न भन्नेछन्: नयाँ ब्राउजर इन्जिनले पुरानोको कुकीहरू पढ्न सक्दैन।</string>
++    <string name="nexa_update_title">अपडेट उपलब्ध छ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s तयार छ। डाउनलोड गर्नुहोस्, अनि इन्स्टल गर्न फाइल खोल्नुहोस्।</string>
++    <string name="nexa_update_download">डाउनलोड गर्नुहोस्</string>
++    <string name="nexa_update_later">पछि</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-or/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-or/nexa_strings.xml
+new file mode 100644
+index 000000000000..d83c04a3f9cc
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-or/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Odia (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa ଆକାଉଣ୍ଟ</string>
++    <string name="nexa_account_summary">ବୁକ୍‌ମାର୍କ, ହିଷ୍ଟ୍ରି, ଟ୍ୟାବ୍, ସେଟିଂସ ଏବଂ ପାସୱାର୍ଡ ସିଙ୍କ କରିବା ପାଇଁ Nexa ରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ</string>
++    <string name="nexa_account_signed_in_as">%1$s ଭାବରେ ସାଇନ୍ ଇନ୍ ଅଛନ୍ତି</string>
++    <string name="nexa_account_not_signed_in">ସାଇନ୍ ଇନ୍ ହୋଇନାହିଁ। ଆପଣଙ୍କ ଡାଟା ଏହି ଫୋନ୍‌ରେ ରହିବ।</string>
++    <string name="nexa_account_sign_in">Nexa ରେ ସାଇନ୍ ଇନ୍ କରନ୍ତୁ</string>
++    <string name="nexa_account_sync_now">ଏବେ ସିଙ୍କ କରନ୍ତୁ</string>
++    <string name="nexa_account_last_sync">ଶେଷ ସିଙ୍କ୍: %1$s</string>
++    <string name="nexa_account_never_synced">ଏପର୍ଯ୍ୟନ୍ତ ସିଙ୍କ ହୋଇନାହିଁ</string>
++    <string name="nexa_account_sync_problem">ସିଙ୍କ୍ ସମସ୍ୟା: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">ବୁକ୍‌ମାର୍କ</string>
++    <string name="nexa_account_sync_history">ହିଷ୍ଟ୍ରି</string>
++    <string name="nexa_account_sync_tabs">ଖୋଲା ଥିବା ଟ୍ୟାବ୍</string>
++    <string name="nexa_account_sync_settings">ସେଟିଂସ</string>
++    <string name="nexa_account_passwords">ପାସୱାର୍ଡ (ଏଣ୍ଡ-ଟୁ-ଏଣ୍ଡ ଏନକ୍ରିପ୍ଟେଡ୍)</string>
++    <string name="nexa_account_passwords_explain">କେବଳ ଆପଣ ଜାଣିଥିବା ଏକ ସିଙ୍କ୍ ପାସଫ୍ରେଜ୍ ଦ୍ୱାରା ପାସୱାର୍ଡଗୁଡ଼ିକ ଏହି ଫୋନ୍‌ରେ ଏନକ୍ରିପ୍ଟ କରାଯାଇଛି। Nexa ଏହାକୁ ପଢ଼ିପାରିବ ନାହିଁ। ଆପଣଙ୍କ ଅନ୍ୟ ଫୋନ୍‌ଗୁଡ଼ିକରେ ସମାନ ପାସଫ୍ରେଜ୍ ବ୍ୟବହାର କରନ୍ତୁ।</string>
++    <string name="nexa_account_set_passphrase">ସିଙ୍କ୍ ପାସଫ୍ରେଜ୍ ସେଟ୍ କରନ୍ତୁ</string>
++    <string name="nexa_account_passphrase_hint">ସିଙ୍କ୍ ପାସଫ୍ରେଜ୍ (ଅତି କମରେ 8 ଟି ଅକ୍ଷର)</string>
++    <string name="nexa_account_passphrase_short">ଅତି କମରେ 8 ଟି ଅକ୍ଷର ବ୍ୟବହାର କରନ୍ତୁ।</string>
++    <string name="nexa_account_stop_passwords">ପାସୱାର୍ଡ ସିଙ୍କ୍ କରିବା ବନ୍ଦ କରନ୍ତୁ</string>
++    <string name="nexa_account_remote_tabs">ଆପଣଙ୍କ ଅନ୍ୟ ଡିଭାଇସ୍‌ଗୁଡ଼ିକରେ ଥିବା ଟ୍ୟାବ୍</string>
++    <string name="nexa_account_no_remote_tabs">ଅନ୍ୟ ଡିଭାଇସ୍‌ରୁ କୌଣସି ଟ୍ୟାବ୍ ଏପର୍ଯ୍ୟନ୍ତ ନାହିଁ।</string>
++    <string name="nexa_account_sign_out">ସାଇନ୍ ଆଉଟ୍</string>
++    <string name="nexa_account_sign_out_delete">ସାଇନ୍ ଆଉଟ୍ କରନ୍ତୁ ଏବଂ ସିଙ୍କ୍ ହୋଇଥିବା ଡାଟା ହଟାନ୍ତୁ</string>
++    <string name="nexa_account_sign_out_delete_confirm">ଏହା Nexa ର ସର୍ଭରରୁ ଆପଣଙ୍କର ସିଙ୍କ୍ ହୋଇଥିବା ବୁକ୍‌ମାର୍କ, ହିଷ୍ଟ୍ରି, ଟ୍ୟାବ୍, ସେଟିଂସ ଏବଂ ପାସୱାର୍ଡ ଡିଲିଟ୍ କରିଦେବ। ଆପଣଙ୍କ ଫୋନ୍‌ରେ ଥିବା କପିଗୁଡ଼ିକ ରହିବ। ଆଗକୁ ବଢ଼ିବେ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa ରେ ସାଇନ୍ ଇନ୍ ହୋଇଛି। ସିଙ୍କ୍ ହେଉଛି…</string>
++    <string name="nexa_ok">ଠିକ୍ ଅଛି</string>
++    <string name="nexa_cancel">ବାତିଲ କରନ୍ତୁ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x ରୁ ଆପଣଙ୍କର ବୁକ୍‌ମାର୍କ, ହିଷ୍ଟ୍ରି ଏବଂ ପାସୱାର୍ଡ ଏଠାରେ ଅଛି।</string>
++    <string name="nexa_import_cookies_note">ୱେବସାଇଟ୍‌ଗୁଡ଼ିକ ଆପଣଙ୍କୁ ଆଉ ଥରେ ସାଇନ୍ ଇନ୍ କରିବାକୁ କହିବେ: ନୂଆ ବ୍ରାଉଜର ଇଞ୍ଜିନ୍ ପୁରୁଣା ବ୍ରାଉଜରର କୁକିଜ୍ ପଢ଼ିପାରିବ ନାହିଁ।</string>
++    <string name="nexa_update_title">ଅପଡେଟ୍ ଉପଲବ୍ଧ ଅଛି</string>
++    <string name="nexa_update_message">Nexa Browser %1$s ପ୍ରସ୍ତୁତ ଅଛି। ଏହାକୁ ଡାଉନଲୋଡ୍ କରନ୍ତୁ, ତା\'ପରେ ଇନ୍‌ଷ୍ଟଲ୍ କରିବା ପାଇଁ ଫାଇଲ୍ ଖୋଲନ୍ତୁ।</string>
++    <string name="nexa_update_download">ଡାଉନଲୋଡ୍</string>
++    <string name="nexa_update_later">ପରେ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-pa-rIN/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-pa-rIN/nexa_strings.xml
+new file mode 100644
+index 000000000000..e6ae3ac6a050
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-pa-rIN/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Punjabi (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa ਖਾਤਾ</string>
++    <string name="nexa_account_summary">ਬੁੱਕਮਾਰਕ, ਹਿਸਟਰੀ, ਟੈਬਾਂ, ਸੈਟਿੰਗਾਂ ਅਤੇ ਪਾਸਵਰਡ ਸਿੰਕ ਕਰਨ ਲਈ Nexa ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ</string>
++    <string name="nexa_account_signed_in_as">%1$s ਵਜੋਂ ਸਾਈਨ ਇਨ ਕੀਤਾ ਹੈ</string>
++    <string name="nexa_account_not_signed_in">ਸਾਈਨ ਇਨ ਨਹੀਂ ਕੀਤਾ। ਤੁਹਾਡਾ ਡਾਟਾ ਇਸੇ ਫੋਨ \'ਤੇ ਰਹੇਗਾ।</string>
++    <string name="nexa_account_sign_in">Nexa ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ</string>
++    <string name="nexa_account_sync_now">ਹੁਣੇ ਸਿੰਕ ਕਰੋ</string>
++    <string name="nexa_account_last_sync">ਆਖਰੀ ਵਾਰ ਸਿੰਕ ਕੀਤਾ: %1$s</string>
++    <string name="nexa_account_never_synced">ਅਜੇ ਤੱਕ ਸਿੰਕ ਨਹੀਂ ਕੀਤਾ</string>
++    <string name="nexa_account_sync_problem">ਸਿੰਕ ਸਮੱਸਿਆ: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">ਬੁੱਕਮਾਰਕ</string>
++    <string name="nexa_account_sync_history">ਹਿਸਟਰੀ</string>
++    <string name="nexa_account_sync_tabs">ਖੁੱਲ੍ਹੀਆਂ ਟੈਬਾਂ</string>
++    <string name="nexa_account_sync_settings">ਸੈਟਿੰਗਾਂ</string>
++    <string name="nexa_account_passwords">ਪਾਸਵਰਡ (ਐਂਡ-ਟੂ-ਐਂਡ ਐਨਕ੍ਰਿਪਟਡ)</string>
++    <string name="nexa_account_passwords_explain">ਪਾਸਵਰਡ ਇਸ ਫੋਨ \'ਤੇ ਅਜਿਹੇ ਸਿੰਕ ਪਾਸਫ੍ਰੇਜ਼ ਨਾਲ ਐਨਕ੍ਰਿਪਟ ਕੀਤੇ ਜਾਂਦੇ ਹਨ ਜਿਸ ਬਾਰੇ ਸਿਰਫ ਤੁਸੀਂ ਜਾਣਦੇ ਹੋ। Nexa ਇਹਨਾਂ ਨੂੰ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ। ਆਪਣੇ ਹੋਰ ਫੋਨਾਂ \'ਤੇ ਵੀ ਇਹੋ ਪਾਸਫ੍ਰੇਜ਼ ਵਰਤੋ।</string>
++    <string name="nexa_account_set_passphrase">ਸਿੰਕ ਪਾਸਫ੍ਰੇਜ਼ ਸੈੱਟ ਕਰੋ</string>
++    <string name="nexa_account_passphrase_hint">ਸਿੰਕ ਪਾਸਫ੍ਰੇਜ਼ (ਘੱਟੋ-ਘੱਟ 8 ਅੱਖਰ)</string>
++    <string name="nexa_account_passphrase_short">ਘੱਟੋ-ਘੱਟ 8 ਅੱਖਰ ਵਰਤੋ।</string>
++    <string name="nexa_account_stop_passwords">ਪਾਸਵਰਡ ਸਿੰਕ ਕਰਨਾ ਬੰਦ ਕਰੋ</string>
++    <string name="nexa_account_remote_tabs">ਤੁਹਾਡੀਆਂ ਹੋਰ ਡਿਵਾਈਸਾਂ \'ਤੇ ਟੈਬਾਂ</string>
++    <string name="nexa_account_no_remote_tabs">ਅਜੇ ਤੱਕ ਹੋਰ ਡਿਵਾਈਸਾਂ ਤੋਂ ਕੋਈ ਟੈਬਾਂ ਨਹੀਂ ਹਨ।</string>
++    <string name="nexa_account_sign_out">ਸਾਈਨ ਆਊਟ ਕਰੋ</string>
++    <string name="nexa_account_sign_out_delete">ਸਾਈਨ ਆਊਟ ਕਰੋ ਅਤੇ ਸਿੰਕ ਕੀਤਾ ਡਾਟਾ ਹਟਾਓ</string>
++    <string name="nexa_account_sign_out_delete_confirm">ਇਹ Nexa ਦੇ ਸਰਵਰ ਤੋਂ ਤੁਹਾਡੇ ਸਿੰਕ ਕੀਤੇ ਬੁੱਕਮਾਰਕ, ਹਿਸਟਰੀ, ਟੈਬਾਂ, ਸੈਟਿੰਗਾਂ ਅਤੇ ਪਾਸਵਰਡ ਹਟਾ ਦੇਵੇਗਾ। ਤੁਹਾਡੇ ਫੋਨਾਂ \'ਤੇ ਮੌਜੂਦ ਕਾਪੀਆਂ ਰਹਿਣਗੀਆਂ। ਕੀ ਜਾਰੀ ਰੱਖਣਾ ਹੈ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa ਨਾਲ ਸਾਈਨ ਇਨ ਕੀਤਾ ਗਿਆ। ਸਿੰਕ ਹੋ ਰਿਹਾ ਹੈ…</string>
++    <string name="nexa_ok">ਠੀਕ ਹੈ</string>
++    <string name="nexa_cancel">ਰੱਦ ਕਰੋ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x ਤੋਂ ਤੁਹਾਡੇ ਬੁੱਕਮਾਰਕ, ਹਿਸਟਰੀ ਅਤੇ ਪਾਸਵਰਡ ਇੱਥੇ ਮੌਜੂਦ ਹਨ।</string>
++    <string name="nexa_import_cookies_note">ਵੇਬਸਾਈਟਾਂ ਤੁਹਾਨੂੰ ਇੱਕ ਵਾਰ ਫਿਰ ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ ਕਹਿਣਗੀਆਂ: ਨਵਾਂ ਬ੍ਰਾਊਜ਼ਰ ਇੰਜਣ ਪੁਰਾਣੇ ਦੀਆਂ ਕੂਕੀਜ਼ ਨਹੀਂ ਪੜ੍ਹ ਸਕਦਾ।</string>
++    <string name="nexa_update_title">ਅੱਪਡੇਟ ਉਪਲਬਧ ਹੈ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s ਤਿਆਰ ਹੈ। ਇਸਨੂੰ ਡਾਊਨਲੋਡ ਕਰੋ, ਫਿਰ ਇੰਸਟਾਲ ਕਰਨ ਲਈ ਫਾਈਲ ਖੋਲ੍ਹੋ।</string>
++    <string name="nexa_update_download">ਡਾਊਨਲੋਡ ਕਰੋ</string>
++    <string name="nexa_update_later">ਬਾਅਦ ਵਿੱਚ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-sa/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-sa/nexa_strings.xml
+new file mode 100644
+index 000000000000..de818041b432
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-sa/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Sanskrit (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa खाता</string>
++    <string name="nexa_account_summary">स्मृतिचिह्नानि, इतिहासम्, ट्याब्-विभागान्, विन्यासान्, कूटशब्दांश्च समकालीकर्तुं Nexa द्वारा प्रविशतु</string>
++    <string name="nexa_account_signed_in_as">%1$s रूपेण प्रविष्टः</string>
++    <string name="nexa_account_not_signed_in">न प्रविष्टः। तव दत्तांशः अस्मिन् दूराभाष्ये एव तिष्ठति।</string>
++    <string name="nexa_account_sign_in">Nexa द्वारा प्रविशतु</string>
++    <string name="nexa_account_sync_now">अधुना समकालीकरोतु</string>
++    <string name="nexa_account_last_sync">अन्तिमं समकालीकरणम्: %1$s</string>
++    <string name="nexa_account_never_synced">अद्यापि न समकालीकृतम्</string>
++    <string name="nexa_account_sync_problem">समकालीकरणे समस्या: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">स्मृतिचिह्नानि</string>
++    <string name="nexa_account_sync_history">इतिहासः</string>
++    <string name="nexa_account_sync_tabs">विवृताः ट्याब्-विभागाः</string>
++    <string name="nexa_account_sync_settings">विन्यासाः</string>
++    <string name="nexa_account_passwords">कूटशब्दाः (अन्तात्-अन्तं गूढीकृताः)</string>
++    <string name="nexa_account_passwords_explain">अस्मिन् दूराभाष्ये कूटशब्दाः समकालीकरण-गुह्यशब्देन गूढीकृताः सन्ति यं केवलं भवान् जानाति। Nexa तान् पठितुं न शक्नोति। अन्यासु दूराभाषेषु अपि तमेव गुह्यशब्दं प्रयुङ्क्ताम्।</string>
++    <string name="nexa_account_set_passphrase">समकालीकरण-गुह्यशब्दं स्थापयतु</string>
++    <string name="nexa_account_passphrase_hint">समकालीकरण-गुह्यशब्दः (न्यूनतमं ८ अक्षराणि)</string>
++    <string name="nexa_account_passphrase_short">न्यूनतमं ८ अक्षराणि प्रयुङ्क्ताम्।</string>
++    <string name="nexa_account_stop_passwords">कूटशब्दानां समकालीकरणं स्थगयतु</string>
++    <string name="nexa_account_remote_tabs">तव अन्येषु यन्त्रेषु ट्याब्-विभागाः</string>
++    <string name="nexa_account_no_remote_tabs">अद्यापि अन्येभ्यः यन्त्रेभ्यः ट्याब्-विभागाः न सन्ति।</string>
++    <string name="nexa_account_sign_out">निर्गच्छतु</string>
++    <string name="nexa_account_sign_out_delete">निर्गच्छतु समकालीकृतदत्तांशं च लोपयतु</string>
++    <string name="nexa_account_sign_out_delete_confirm">एतेन Nexa इत्यस्य सेवकात् तव समकालीकृताः स्मृतिचिह्नानि, इतिहासः, ट्याब्-विभागाः, विन्यासाः कूटशब्दाश्च लुप्यन्ते। तव दूराभाष्येषु स्थिताः प्रतिलिपयः स्थास्यन्ति। अनुवर्तताम्?</string>
++    <string name="nexa_account_signed_in_toast">Nexa द्वारा प्रविष्टः। समकालीकरणं भवति...</string>
++    <string name="nexa_ok">अस्तु</string>
++    <string name="nexa_cancel">निरस्यताम्</string>
++    <string name="nexa_import_done">Nexa Browser 1.x तः तव स्मृतिचिह्नानि, इतिहासः, कूटशब्दाश्च अत्र सन्ति।</string>
++    <string name="nexa_import_cookies_note">जालांशस्थानानि भवन्तं पुनः एकवारं प्रवेष्टुं प्रक्ष्यन्ति: नूतनं भ्रामकयन्त्रं पुरातनयन्त्रस्य कुकी-दत्तांशं पठितुं न शक्नोति।</string>
++    <string name="nexa_update_title">अद्यतनं उपलब्धम्</string>
++    <string name="nexa_update_message">Nexa Browser %1$s सिद्धम् अस्ति। एतत् अवाहरतु, ततः संस्थापनाय सञ्चिकामुद्घाटयतु।</string>
++    <string name="nexa_update_download">अवाहरतु</string>
++    <string name="nexa_update_later">पश्चात्</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-sat/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-sat/nexa_strings.xml
+new file mode 100644
+index 000000000000..e78b94502723
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-sat/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Santali (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa ᱟᱠᱟᱣᱩᱱᱴ</string>
++    <string name="nexa_account_summary">ᱵᱩᱠᱢᱟᱨᱠ, ᱱᱟᱜᱟᱢ, ᱴᱮᱵᱽ, ᱥᱟᱡᱟᱣ ᱟᱨ ᱯᱟᱥᱣᱟᱨᱰ ᱥᱤᱝᱠ ᱞᱟᱹᱜᱤᱫ Nexa ᱛᱮ ᱵᱚᱞᱚᱱ ᱢᱮ</string>
++    <string name="nexa_account_signed_in_as">%1$s ᱞᱮᱠᱟᱛᱮ ᱵᱚᱞᱚ ᱟᱠᱟᱱᱟ</string>
++    <string name="nexa_account_not_signed_in">ᱵᱟᱝ ᱵᱚᱞᱚ ᱟᱠᱟᱱᱟ᱾ ᱟᱢᱟᱜ ᱰᱟᱴᱟ ᱱᱚᱣᱟ ᱯᱷᱳᱱ ᱨᱮᱜᱮ ᱛᱟᱦᱮᱸᱱᱟ᱾</string>
++    <string name="nexa_account_sign_in">Nexa ᱛᱮ ᱵᱚᱞᱚᱱ ᱢᱮ</string>
++    <string name="nexa_account_sync_now">ᱱᱤᱛᱚᱜ ᱥᱤᱝᱠ ᱢᱮ</string>
++    <string name="nexa_account_last_sync">ᱢᱩᱪᱟᱹᱫ ᱥᱤᱝᱠ: %1$s</string>
++    <string name="nexa_account_never_synced">ᱟᱹᱣᱨᱤ ᱥᱤᱝᱠᱚᱜ-ᱟ</string>
++    <string name="nexa_account_sync_problem">ᱥᱤᱝᱠ ᱮᱴᱠᱮᱴᱚᱬᱮ: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">ᱵᱩᱠᱢᱟᱨᱠ ᱠᱚ</string>
++    <string name="nexa_account_sync_history">ᱱᱟᱜᱟᱢ</string>
++    <string name="nexa_account_sync_tabs">ᱡᱷᱤᱡ ᱟᱠᱟᱱ ᱴᱮᱵᱽ ᱠᱚ</string>
++    <string name="nexa_account_sync_settings">ᱥᱟᱡᱟᱣ ᱠᱚ</string>
++    <string name="nexa_account_passwords">ᱯᱟᱥᱣᱟᱨᱰ ᱠᱚ (ᱮᱱᱰ-ᱴᱩ-ᱮᱱᱰ ᱮᱱᱠᱨᱤᱯᱴᱮᱰ)</string>
++    <string name="nexa_account_passwords_explain">ᱯᱟᱥᱣᱟᱨᱰ ᱠᱚᱫᱚ ᱱᱚᱣᱟ ᱯᱷᱳᱱ ᱨᱮ ᱥᱤᱝᱠ ᱯᱟᱥᱯᱷᱨᱮᱡᱽ ᱛᱮ ᱮᱱᱠᱨᱤᱯᱴ ᱟᱠᱟᱱᱟ ᱡᱟᱦᱟᱸ ᱫᱚ ᱟᱢ ᱮᱠᱞᱟ ᱜᱮᱢ ᱵᱟᱰᱟᱭᱟ᱾ Nexa ᱱᱚᱣᱟ ᱵᱟᱭ ᱯᱟᱲᱦᱟᱣ ᱫᱟᱲᱮᱭᱟᱜ-ᱟ᱾ ᱟᱢᱟᱜ ᱮᱴᱟᱜ ᱯᱷᱳᱱ ᱨᱮᱦᱚᱸ ᱚᱱᱟ ᱯᱟᱥᱯᱷᱨᱮᱡᱽ ᱜᱮ ᱵᱮᱣᱦᱟᱨ ᱢᱮ᱾</string>
++    <string name="nexa_account_set_passphrase">ᱥᱤᱝᱠ ᱯᱟᱥᱯᱷᱨᱮᱡᱽ ᱵᱮᱱᱟᱣ ᱢᱮ</string>
++    <string name="nexa_account_passphrase_hint">ᱥᱤᱝᱠ ᱯᱟᱥᱯᱷᱨᱮᱡᱽ (ᱠᱚᱢ ᱨᱮᱦᱚᱸ ᱘ ᱴᱟᱝ ᱟᱠᱷᱚᱨ)</string>
++    <string name="nexa_account_passphrase_short">ᱠᱚᱢ ᱨᱮᱦᱚᱸ ᱘ ᱴᱟᱝ ᱟᱠᱷᱚᱨ ᱵᱮᱣᱦᱟᱨ ᱢᱮ᱾</string>
++    <string name="nexa_account_stop_passwords">ᱯᱟᱥᱣᱟᱨᱰ ᱥᱤᱝᱠ ᱵᱚᱸᱫᱚᱭ ᱢᱮ</string>
++    <string name="nexa_account_remote_tabs">ᱟᱢᱟᱜ ᱮᱴᱟᱜ ᱥᱟᱫᱷᱚᱱ ᱨᱮᱱᱟᱜ ᱴᱮᱵᱽ ᱠᱚ</string>
++    <string name="nexa_account_no_remote_tabs">ᱮᱴᱟᱜ ᱥᱟᱫᱷᱚᱱ ᱠᱷᱚᱱ ᱪᱮᱫ ᱴᱮᱵᱽ ᱦᱚᱸ ᱵᱟᱹᱱᱩᱜ-ᱟ᱾</string>
++    <string name="nexa_account_sign_out">ᱚᱰᱚᱠᱚᱜ ᱢᱮ</string>
++    <string name="nexa_account_sign_out_delete">ᱚᱰᱚᱠᱚᱜ ᱢᱮ ᱟᱨ ᱥᱤᱝᱠ ᱟᱠᱟᱱ ᱰᱟᱴᱟ ᱢᱮᱴᱟᱣ ᱢᱮ</string>
++    <string name="nexa_account_sign_out_delete_confirm">ᱱᱚᱣᱟ ᱫᱚ Nexa ᱨᱮᱱᱟᱜ ᱥᱚᱨᱵᱷᱚᱨ ᱠᱷᱚᱱ ᱟᱢᱟᱜ ᱥᱤᱝᱠ ᱟᱠᱟᱱ ᱵᱩᱠᱢᱟᱨᱠ, ᱱᱟᱜᱟᱢ, ᱴᱮᱵᱽ, ᱥᱟᱡᱟᱣ ᱟᱨ ᱯᱟᱥᱣᱟᱨᱰ ᱠᱚ ᱢᱮᱴᱟᱣᱟ᱾ ᱟᱢᱟᱜ ᱯᱷᱳᱱ ᱨᱮ ᱛᱟᱦᱮᱸᱱ ᱠᱚᱯᱤ ᱫᱚ ᱛᱟᱦᱮᱸᱱᱟ᱾ ᱞᱟᱦᱟᱜ-ᱟᱢ?</string>
++    <string name="nexa_account_signed_in_toast">Nexa ᱛᱮ ᱵᱚᱞᱚ ᱮᱱᱟ᱾ ᱥᱤᱝᱠᱚᱜ ᱠᱟᱱᱟ...</string>
++    <string name="nexa_ok">ᱴᱷᱤᱠ ᱜᱮᱭᱟ</string>
++    <string name="nexa_cancel">ᱵᱟᱹᱛᱤᱞ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x ᱠᱷᱚᱱ ᱟᱢᱟᱜ ᱵᱩᱠᱢᱟᱨᱠ, ᱱᱟᱜᱟᱢ ᱟᱨ ᱯᱟᱥᱣᱟᱨᱰ ᱠᱚ ᱱᱚᱸᱰᱮ ᱦᱮᱡ ᱮᱱᱟ᱾</string>
++    <string name="nexa_import_cookies_note">ᱣᱮᱵᱽᱥᱟᱭᱤᱴ ᱠᱚ ᱟᱢ ᱟᱨ ᱢᱤᱫ ᱫᱷᱟᱣ ᱵᱚᱞᱚᱱ ᱞᱟᱹᱜᱤᱫ ᱠᱚ ᱢᱮᱛᱟᱢᱟ: ᱱᱟᱶᱟ ᱵᱽᱨᱟᱣᱡᱚᱨ ᱤᱧᱡᱤᱱ ᱫᱚ ᱢᱟᱨᱮ ᱠᱩᱠᱤᱡᱽ ᱵᱟᱭ ᱯᱟᱲᱦᱟᱣ ᱫᱟᱲᱮᱭᱟᱜ-ᱟ᱾</string>
++    <string name="nexa_update_title">ᱟᱯᱰᱮᱴ ᱧᱟᱢᱚᱜ ᱠᱟᱱᱟ</string>
++    <string name="nexa_update_message">Nexa Browser %1$s ᱛᱟᱹᱭᱟᱹᱨ ᱜᱮᱭᱟ᱾ ᱱᱚᱣᱟ ᱰᱟᱣᱩᱱᱞᱚᱰ ᱢᱮ, ᱤᱱᱟᱹ ᱛᱟᱭᱚᱢ ᱤᱱᱥᱴᱚᱞ ᱞᱟᱹᱜᱤᱫ ᱯᱷᱟᱭᱤᱞ ᱡᱷᱤᱡ ᱢᱮ᱾</string>
++    <string name="nexa_update_download">ᱰᱟᱣᱩᱱᱞᱚᱰ</string>
++    <string name="nexa_update_later">ᱛᱟᱭᱚᱢ ᱛᱮ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-sd/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-sd/nexa_strings.xml
+new file mode 100644
+index 000000000000..dcfdb8406f5c
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-sd/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Sindhi (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa اڪائونٽ</string>
++    <string name="nexa_account_summary">بڪ مارڪس، هسٽري، ٽيبس، سيٽنگون ۽ پاسورڊ سنڪ ڪرڻ لاءِ Nexa سان سائن ان ڪريو</string>
++    <string name="nexa_account_signed_in_as">%1$s طور سائن ان ٿيل</string>
++    <string name="nexa_account_not_signed_in">سائن ان ٿيل ناهي. توهان جو ڊيٽا هن فون تي ئي رهندو.</string>
++    <string name="nexa_account_sign_in">Nexa سان سائن ان ڪريو</string>
++    <string name="nexa_account_sync_now">هاڻي سنڪ ڪريو</string>
++    <string name="nexa_account_last_sync">آخري ڀيرو سنڪ ٿيل: %1$s</string>
++    <string name="nexa_account_never_synced">اڃا تائين سنڪ ناهي ٿيو</string>
++    <string name="nexa_account_sync_problem">سنڪ جو مسئلو: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">بڪ مارڪس</string>
++    <string name="nexa_account_sync_history">هسٽري</string>
++    <string name="nexa_account_sync_tabs">کليل ٽيبس</string>
++    <string name="nexa_account_sync_settings">سيٽنگون</string>
++    <string name="nexa_account_passwords">پاسورڊ (انڊ-ٽو-انڊ انڪرپٽ ٿيل)</string>
++    <string name="nexa_account_passwords_explain">پاسورڊ هن فون تي سنڪ پاس فريز سان انڪرپٽ ٿيل آهن جيڪو صرف توهان کي معلوم آهي. Nexa انهن کي پڙهي نٿو سگهي. پنهنجين ٻين فونن تي به ساڳيو پاس فريز استعمال ڪريو.</string>
++    <string name="nexa_account_set_passphrase">سنڪ پاس فريز سيٽ ڪريو</string>
++    <string name="nexa_account_passphrase_hint">سنڪ پاس فريز (گھٽ ۾ گھٽ 8 اکر)</string>
++    <string name="nexa_account_passphrase_short">گھٽ ۾ گھٽ 8 اکر استعمال ڪريو.</string>
++    <string name="nexa_account_stop_passwords">پاسورڊ سنڪ ڪرڻ بند ڪريو</string>
++    <string name="nexa_account_remote_tabs">توهان جي ٻين ڊوائيسن تي ٽيبس</string>
++    <string name="nexa_account_no_remote_tabs">اڃا تائين ٻين ڊوائيسن تان ڪوبه ٽيب ناهي.</string>
++    <string name="nexa_account_sign_out">سائن آئوٽ</string>
++    <string name="nexa_account_sign_out_delete">سائن آئوٽ ڪريو ۽ سنڪ ٿيل ڊيٽا ڊليٽ ڪريو</string>
++    <string name="nexa_account_sign_out_delete_confirm">اهو Nexa جي سرور تان توهان جا سنڪ ٿيل بڪ مارڪس، هسٽري، ٽيبس، سيٽنگون ۽ پاسورڊ ڊليٽ ڪري ٿو. توهان جي فونن تي موجود ڪاپيون باقي رهنديون. جاري رکون؟</string>
++    <string name="nexa_account_signed_in_toast">Nexa سان سائن ان ٿي ويا. سنڪ ٿي رهيو آهي…</string>
++    <string name="nexa_ok">ٺيڪ آهي</string>
++    <string name="nexa_cancel">منسوخ</string>
++    <string name="nexa_import_done">Nexa Browser 1.x تان توهان جا بڪ مارڪس، هسٽري ۽ پاسورڊ هتي موجود آهن.</string>
++    <string name="nexa_import_cookies_note">ويب سائيٽون توهان کي هڪ ئي ڀيرو ٻيهر سائن ان ڪرڻ لاءِ چونديون: نئون برائوزر انجڻ پراڻي جون ڪوڪيز پڙهي نٿو سگهي.</string>
++    <string name="nexa_update_title">اپڊيٽ دستياب آهي</string>
++    <string name="nexa_update_message">Nexa Browser %1$s تيار آهي. ان کي ڊائون لوڊ ڪريو، پوءِ انسٽال ڪرڻ لاءِ فائيل کوليو.</string>
++    <string name="nexa_update_download">ڊائون لوڊ</string>
++    <string name="nexa_update_later">پوءِ</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-ta/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-ta/nexa_strings.xml
+new file mode 100644
+index 000000000000..82b0c9ccefc2
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-ta/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Tamil (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa கணக்கு</string>
++    <string name="nexa_account_summary">புத்தகக்குறிகள், வரலாறு, தாவல்கள், அமைப்புகள் மற்றும் கடவுச்சொற்களை ஒத்திசைக்க Nexa-வில் உள்நுழையவும்</string>
++    <string name="nexa_account_signed_in_as">%1$s ஆக உள்நுழைந்துள்ளீர்கள்</string>
++    <string name="nexa_account_not_signed_in">உள்நுழையவில்லை. உங்கள் தரவு இந்த போனிலேயே இருக்கும்.</string>
++    <string name="nexa_account_sign_in">Nexa-வில் உள்நுழைக</string>
++    <string name="nexa_account_sync_now">இப்போது ஒத்திசை</string>
++    <string name="nexa_account_last_sync">கடைசியாக ஒத்திசைக்கப்பட்டது: %1$s</string>
++    <string name="nexa_account_never_synced">இன்னும் ஒத்திசைக்கப்படவில்லை</string>
++    <string name="nexa_account_sync_problem">ஒத்திசைவுச் சிக்கல்: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">புத்தகக்குறிகள்</string>
++    <string name="nexa_account_sync_history">வரலாறு</string>
++    <string name="nexa_account_sync_tabs">திறந்த தாவல்கள்</string>
++    <string name="nexa_account_sync_settings">அமைப்புகள்</string>
++    <string name="nexa_account_passwords">கடவுச்சொற்கள் (முனைக்கு முனை மறையாக்கப்பட்டது)</string>
++    <string name="nexa_account_passwords_explain">உங்களுக்கு மட்டுமே தெரிந்த ஒத்திசைவு கடவுச்சொற்றொடரைக் கொண்டு இந்த போனில் கடவுச்சொற்கள் மறையாக்கப்படுகின்றன. Nexa-வால் அவற்றைப் படிக்க முடியாது. உங்கள் பிற போன்களிலும் இதே கடவுச்சொற்றொடரைப் பயன்படுத்தவும்.</string>
++    <string name="nexa_account_set_passphrase">ஒத்திசைவு கடவுச்சொற்றொடரை அமை</string>
++    <string name="nexa_account_passphrase_hint">ஒத்திசைவு கடவுச்சொற்றொடர் (குறைந்தது 8 எழுத்துகள்)</string>
++    <string name="nexa_account_passphrase_short">குறைந்தது 8 எழுத்துகளைப் பயன்படுத்தவும்.</string>
++    <string name="nexa_account_stop_passwords">கடவுச்சொற்கள் ஒத்திசைவை நிறுத்து</string>
++    <string name="nexa_account_remote_tabs">உங்கள் பிற சாதனங்களில் உள்ள தாவல்கள்</string>
++    <string name="nexa_account_no_remote_tabs">பிற சாதனங்களிலிருந்து இன்னும் தாவல்கள் எதுவும் இல்லை.</string>
++    <string name="nexa_account_sign_out">வெளியேறு</string>
++    <string name="nexa_account_sign_out_delete">வெளியேறி, ஒத்திசைக்கப்பட்ட தரவை நீக்கு</string>
++    <string name="nexa_account_sign_out_delete_confirm">இது Nexa-வின் சேவையகத்திலிருந்து உங்கள் ஒத்திசைக்கப்பட்ட புத்தகக்குறிகள், வரலாறு, தாவல்கள், அமைப்புகள் மற்றும் கடவுச்சொற்களை நீக்கும். உங்கள் போன்களில் உள்ள நகல்கள் அப்படியே இருக்கும். தொடரவா?</string>
++    <string name="nexa_account_signed_in_toast">Nexa-வில் உள்நுழைந்தது. ஒத்திசைக்கிறது…</string>
++    <string name="nexa_ok">சரி</string>
++    <string name="nexa_cancel">ரத்துசெய்</string>
++    <string name="nexa_import_done">Nexa Browser 1.x-லிருந்து உங்கள் புத்தகக்குறிகள், வரலாறு மற்றும் கடவுச்சொற்கள் இங்கு உள்ளன.</string>
++    <string name="nexa_import_cookies_note">இணையதளங்கள் உங்களை மீண்டும் ஒருமுறை உள்நுழையக் கேட்கும்: புதிய உலாவி எஞ்சினால் பழைய உலாவியின் குக்கீகளைப் படிக்க முடியாது.</string>
++    <string name="nexa_update_title">புதுப்பிப்பு உள்ளது</string>
++    <string name="nexa_update_message">Nexa Browser %1$s தயார். இதைப் பதிவிறக்கி, நிறுவக் கோப்பைத் திறக்கவும்.</string>
++    <string name="nexa_update_download">பதிவிறக்கு</string>
++    <string name="nexa_update_later">பிறகு</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-te/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-te/nexa_strings.xml
+new file mode 100644
+index 000000000000..f8f01266b769
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-te/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Telugu (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa ఖాతా</string>
++    <string name="nexa_account_summary">బుక్‌మార్క్‌లు, హిస్టరీ, ట్యాబ్‌లు, సెట్టింగ్‌లు మరియు పాస్‌వర్డ్‌లను సింక్ చేయడానికి Nexaతో సైన్ ఇన్ చేయండి</string>
++    <string name="nexa_account_signed_in_as">%1$sగా సైన్ ఇన్ అయ్యారు</string>
++    <string name="nexa_account_not_signed_in">సైన్ ఇన్ చేయలేదు. మీ డేటా ఈ ఫోన్‌లోనే ఉంటుంది.</string>
++    <string name="nexa_account_sign_in">Nexaతో సైన్ ఇన్ చేయండి</string>
++    <string name="nexa_account_sync_now">ఇప్పుడే సింక్ చేయండి</string>
++    <string name="nexa_account_last_sync">చివరిగా సింక్ అయింది: %1$s</string>
++    <string name="nexa_account_never_synced">ఇంకా సింక్ చేయలేదు</string>
++    <string name="nexa_account_sync_problem">సింక్ సమస్య: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">బుక్‌మార్క్‌లు</string>
++    <string name="nexa_account_sync_history">హిస్టరీ</string>
++    <string name="nexa_account_sync_tabs">ఓపెన్ ట్యాబ్‌లు</string>
++    <string name="nexa_account_sync_settings">సెట్టింగ్‌లు</string>
++    <string name="nexa_account_passwords">పాస్‌వర్డ్‌లు (ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్ట్ చేయబడ్డాయి)</string>
++    <string name="nexa_account_passwords_explain">మీకు మాత్రమే తెలిసిన సింక్ పాస్‌ఫ్రేజ్‌తో ఈ ఫోన్‌లో పాస్‌వర్డ్‌లు ఎన్‌క్రిప్ట్ చేయబడతాయి. Nexa వాటిని చదవలేదు. మీ ఇతర ఫోన్‌లలో కూడా ఇదే పాస్‌ఫ్రేజ్‌ను ఉపయోగించండి.</string>
++    <string name="nexa_account_set_passphrase">సింక్ పాస్‌ఫ్రేజ్‌ను సెట్ చేయండి</string>
++    <string name="nexa_account_passphrase_hint">సింక్ పాస్‌ఫ్రేజ్ (కనీసం 8 అక్షరాలు)</string>
++    <string name="nexa_account_passphrase_short">కనీసం 8 అక్షరాలను ఉపయోగించండి.</string>
++    <string name="nexa_account_stop_passwords">పాస్‌వర్డ్‌ల సింకింగ్‌ను నిలిపివేయండి</string>
++    <string name="nexa_account_remote_tabs">మీ ఇతర పరికరాల్లోని ట్యాబ్‌లు</string>
++    <string name="nexa_account_no_remote_tabs">ఇతర పరికరాల నుండి ఇంకా ఏ ట్యాబ్‌లూ లేవు.</string>
++    <string name="nexa_account_sign_out">సైన్ అవుట్ చేయండి</string>
++    <string name="nexa_account_sign_out_delete">సైన్ అవుట్ చేసి సింక్ చేసిన డేటాను తొలగించండి</string>
++    <string name="nexa_account_sign_out_delete_confirm">ఇది Nexa సర్వర్ నుండి మీ సింక్ చేసిన బుక్‌మార్క్‌లు, హిస్టరీ, ట్యాబ్‌లు, సెట్టింగ్‌లు మరియు పాస్‌వర్డ్‌లను తొలగిస్తుంది. మీ ఫోన్‌లలోని కాపీలు అలాగే ఉంటాయి. కొనసాగించాలా?</string>
++    <string name="nexa_account_signed_in_toast">Nexaతో సైన్ ఇన్ అయ్యారు. సింక్ అవుతోంది…</string>
++    <string name="nexa_ok">సరే</string>
++    <string name="nexa_cancel">రద్దు చేయండి</string>
++    <string name="nexa_import_done">Nexa Browser 1.x నుండి మీ బుక్‌మార్క్‌లు, హిస్టరీ మరియు పాస్‌వర్డ్‌లు ఇక్కడ ఉన్నాయి.</string>
++    <string name="nexa_import_cookies_note">వెబ్‌సైట్‌లు మిమ్మల్ని ఒకసారి మళ్లీ సైన్ ఇన్ చేయమని అడుగుతాయి: కొత్త బ్రౌజర్ ఇంజిన్ పాత కుకీలను చదవలేదు.</string>
++    <string name="nexa_update_title">అప్‌డేట్ అందుబాటులో ఉంది</string>
++    <string name="nexa_update_message">Nexa Browser %1$s సిద్ధంగా ఉంది. డౌన్‌లోడ్ చేసి, ఇన్‌స్టాల్ చేయడానికి ఫైల్‌ను ఓపెన్ చేయండి.</string>
++    <string name="nexa_update_download">డౌన్‌లోడ్ చేయండి</string>
++    <string name="nexa_update_later">తర్వాత</string>
++</resources>
+diff --git a/mobile/android/fenix/app/src/main/res/values-ur/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values-ur/nexa_strings.xml
+new file mode 100644
+index 000000000000..48959f436542
+--- /dev/null
++++ b/mobile/android/fenix/app/src/main/res/values-ur/nexa_strings.xml
+@@ -0,0 +1,40 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- This Source Code Form is subject to the terms of the Mozilla Public
++   - License, v. 2.0. If a copy of the MPL was not distributed with this
++   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
++<!-- Nexa Browser strings, Urdu (machine translation, review welcome). -->
++<resources>
++    <string name="nexa_account_title">Nexa اکاؤنٹ</string>
++    <string name="nexa_account_summary">بک مارکس، ہسٹری، ٹیبز، ترتیبات اور پاس ورڈز سنک کرنے کے لیے Nexa میں سائن ان کریں۔</string>
++    <string name="nexa_account_signed_in_as">%1$s کے طور پر سائن ان ہیں</string>
++    <string name="nexa_account_not_signed_in">سائن ان نہیں ہیں۔ آپ کا ڈیٹا اسی فون پر رہے گا۔</string>
++    <string name="nexa_account_sign_in">Nexa کے ساتھ سائن ان کریں</string>
++    <string name="nexa_account_sync_now">ابھی سنک کریں</string>
++    <string name="nexa_account_last_sync">آخری بار سنک کیا گیا: %1$s</string>
++    <string name="nexa_account_never_synced">ابھی تک سنک نہیں ہوا</string>
++    <string name="nexa_account_sync_problem">سنک کا مسئلہ: %1$s</string>
++    <string name="nexa_account_sync_bookmarks">بک مارکس</string>
++    <string name="nexa_account_sync_history">ہسٹری</string>
++    <string name="nexa_account_sync_tabs">کھلے ٹیبز</string>
++    <string name="nexa_account_sync_settings">ترتیبات</string>
++    <string name="nexa_account_passwords">پاس ورڈز (اینڈ ٹو اینڈ انکرپٹڈ)</string>
++    <string name="nexa_account_passwords_explain">پاس ورڈز اس فون پر ایک سنک پاس فریز کے ذریعے انکرپٹ کیے جاتے ہیں جو صرف آپ جانتے ہیں۔ Nexa انہیں نہیں پڑھ سکتا۔ اپنے دیگر فونز پر بھی یہی پاس فریز استعمال کریں۔</string>
++    <string name="nexa_account_set_passphrase">سنک پاس فریز سیٹ کریں</string>
++    <string name="nexa_account_passphrase_hint">سنک پاس فریز (کم از کم 8 حروف)</string>
++    <string name="nexa_account_passphrase_short">کم از کم 8 حروف استعمال کریں۔</string>
++    <string name="nexa_account_stop_passwords">پاس ورڈز سنک کرنا بند کریں</string>
++    <string name="nexa_account_remote_tabs">آپ کے دیگر آلات پر موجود ٹیبز</string>
++    <string name="nexa_account_no_remote_tabs">ابھی تک دیگر آلات سے کوئی ٹیبز نہیں ہیں۔</string>
++    <string name="nexa_account_sign_out">سائن آؤٹ</string>
++    <string name="nexa_account_sign_out_delete">سائن آؤٹ کریں اور سنک شدہ ڈیٹا حذف کریں</string>
++    <string name="nexa_account_sign_out_delete_confirm">یہ Nexa کے سرور سے آپ کے سنک شدہ بک مارکس، ہسٹری، ٹیبز، ترتیبات اور پاس ورڈز حذف کر دے گا۔ آپ کے فونز پر موجود کاپیاں محفوظ رہیں گی۔ کیا آپ جاری رکھنا چاہتے ہیں؟</string>
++    <string name="nexa_account_signed_in_toast">Nexa کے ساتھ سائن ان ہو گئے۔ سنک ہو رہا ہے…</string>
++    <string name="nexa_ok">ٹھیک ہے</string>
++    <string name="nexa_cancel">منسوخ کریں</string>
++    <string name="nexa_import_done">Nexa Browser 1.x سے آپ کے بک مارکس، ہسٹری اور پاس ورڈز یہاں موجود ہیں۔</string>
++    <string name="nexa_import_cookies_note">ویب سائٹس آپ سے ایک بار پھر سائن ان کرنے کے لیے کہیں گی: نیا براؤزر انجن پرانے کی کوکیز کو نہیں پڑھ سکتا۔</string>
++    <string name="nexa_update_title">اپ ڈیٹ دستیاب ہے</string>
++    <string name="nexa_update_message">Nexa Browser %1$s تیار ہے۔ اسے ڈاؤن لوڈ کریں، پھر انسٹال کرنے کے لیے فائل کھولیں۔</string>
++    <string name="nexa_update_download">ڈاؤن لوڈ کریں</string>
++    <string name="nexa_update_later">بعد میں</string>
++</resources>
+-- 
+2.43.0
+

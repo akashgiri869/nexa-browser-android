@@ -1,7 +1,7 @@
 From aa728809f08873f5f2e503057076a60339043b1b Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:34:42 +0000
-Subject: [PATCH 10/13] Nexa privacy (2/2): Adjust and Sentry removed from the
+Subject: [PATCH 10/14] Nexa privacy (2/2): Adjust and Sentry removed from the
  build; no crash upload; data-collection screen hidden
 
 - Adjust: SDK dependency, AdjustMetricsService / AdjustSdkController / AdjustThirdPartySharingController,
@@ -24,7 +24,7 @@ Subject: [PATCH 10/13] Nexa privacy (2/2): Adjust and Sentry removed from the
  delete mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
 
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index bf468d1185..6ce3b8bb33 100644
+index bf468d11855e..6ce3b8bb33bb 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
 @@ -354,21 +354,13 @@ android.defaultConfig.with {
@@ -84,7 +84,7 @@ index bf468d1185..6ce3b8bb33 100644
      implementation libs.zxing
  
 diff --git a/mobile/android/fenix/app/src/main/AndroidManifest.xml b/mobile/android/fenix/app/src/main/AndroidManifest.xml
-index 9c023a6223..f6303e1d87 100644
+index 9c023a622371..f6303e1d87ea 100644
 --- a/mobile/android/fenix/app/src/main/AndroidManifest.xml
 +++ b/mobile/android/fenix/app/src/main/AndroidManifest.xml
 @@ -55,10 +55,6 @@
@@ -117,7 +117,7 @@ index 9c023a6223..f6303e1d87 100644
              android:exported="false">
              <intent-filter>
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
-index e72e6b933c..4883796b22 100644
+index e72e6b933cf3..4883796b2208 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/Analytics.kt
 @@ -15,23 +15,16 @@ import mozilla.components.lib.crash.runtimetagproviders.BuildRuntimeTagProvider
@@ -245,7 +245,7 @@ index e72e6b933c..4883796b22 100644
      get() {
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt
 deleted file mode 100644
-index 4ed6b094e7..0000000000
+index 4ed6b094e7f1..000000000000
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustMetricsService.kt
 +++ /dev/null
 @@ -1,325 +0,0 @@
@@ -576,7 +576,7 @@ index 4ed6b094e7..0000000000
 -}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt
 deleted file mode 100644
-index 4a0e7489ae..0000000000
+index 4a0e7489aeb5..000000000000
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustSdkController.kt
 +++ /dev/null
 @@ -1,41 +0,0 @@
@@ -623,7 +623,7 @@ index 4a0e7489ae..0000000000
 -}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
 deleted file mode 100644
-index df185ebb87..0000000000
+index df185ebb874f..000000000000
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/metrics/AdjustThirdPartySharingController.kt
 +++ /dev/null
 @@ -1,65 +0,0 @@
@@ -693,7 +693,7 @@ index df185ebb87..0000000000
 -    }
 -}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
-index a7e5877bdc..baa81ce5a8 100644
+index a7e5877bdc50..baa81ce5a827 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/datachoices/DataChoicesScreen.kt
 @@ -426,7 +426,11 @@ private fun DataChoicesMarketingSectionDisabledPreview(@PreviewParameter(Preview
@@ -710,7 +710,7 @@ index a7e5877bdc..baa81ce5a8 100644
              add(
                  buildSearchItem(
 diff --git a/mobile/android/fenix/app/src/main/res/xml/preferences.xml b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
-index 2b80ba8f1b..955c30e7a5 100644
+index 2b80ba8f1bac..955c30e7a56d 100644
 --- a/mobile/android/fenix/app/src/main/res/xml/preferences.xml
 +++ b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
 @@ -178,9 +178,11 @@

@@ -1,7 +1,7 @@
 From 8c786a1324ec7b4b86f01428c1e62ad27dff9032 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:09:04 +0000
-Subject: [PATCH 09/13] Nexa releases: own updater (latest.json, per-ABI APK)
+Subject: [PATCH 09/14] Nexa releases: own updater (latest.json, per-ABI APK)
  and version name from -PnexaVersionName
 
 ---
@@ -13,7 +13,7 @@ Subject: [PATCH 09/13] Nexa releases: own updater (latest.json, per-ABI APK)
  create mode 100644 mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
 
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index 4c96073267..bf468d1185 100644
+index 4c9607326716..bf468d11855e 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
 @@ -304,9 +304,12 @@ androidComponents {
@@ -32,7 +32,7 @@ index 4c96073267..bf468d1185 100644
  
              variant.outputs.each { output ->
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
-index 9da31d94c9..62bbe0c488 100644
+index 9da31d94c970..62bbe0c488b3 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
 @@ -860,6 +860,7 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
@@ -45,7 +45,7 @@ index 9da31d94c9..62bbe0c488 100644
          // https://github.com/mozilla-mobile/android-components/issues/7960
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
 new file mode 100644
-index 0000000000..3f6785603f
+index 000000000000..3f6785603f85
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
 @@ -0,0 +1,90 @@
@@ -140,7 +140,7 @@ index 0000000000..3f6785603f
 +    }
 +}
 diff --git a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
-index 0d2b0ef573..8cdd1d5267 100644
+index 0d2b0ef57355..8cdd1d526700 100644
 --- a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
 +++ b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
 @@ -34,4 +34,8 @@

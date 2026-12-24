@@ -1,7 +1,7 @@
 From 15d27d4d2af00c70109ed3658fc6041c903490dc Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:58:39 +0000
-Subject: [PATCH 06/13] Nexa features (3): Nexa Lens instead of Google Lens;
+Subject: [PATCH 06/14] Nexa features (3): Nexa Lens instead of Google Lens;
  Lens and voice buttons with every engine
 
 The camera/picture button sends the picture to search.nexamail.in/api/lens (JSON, no cookies) and
@@ -15,7 +15,7 @@ the search widget. Voice search is Fenix's own (Android speech recogniser).
  4 files changed, 44 insertions(+), 36 deletions(-)
 
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
-index 7227f92e69..7db2f58317 100644
+index 7227f92e6992..7db2f583172b 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/components/LensImageUploader.kt
 @@ -87,53 +87,40 @@ class LensImageUploader(
@@ -123,7 +123,7 @@ index 7227f92e69..7db2f58317 100644
  
          // Entry-point identifier assigned to Mozilla by Google for attribution.
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
-index 665f1ef6bc..358fcf044f 100644
+index 665f1ef6bc55..358fcf044f31 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/search/BrowserToolbarSearchMiddleware.kt
 @@ -561,7 +561,8 @@ class BrowserToolbarSearchMiddleware(
@@ -137,7 +137,7 @@ index 665f1ef6bc..358fcf044f 100644
                  drawableResId = iconsR.drawable.mozac_ic_qr_code_24,
                  contentDescription = qrR.string.mozac_feature_qr_scanner,
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
-index ba921a7b98..e7bc30946a 100644
+index ba921a7b9829..e7bc30946a00 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 @@ -3378,11 +3378,10 @@ class Settings(
@@ -157,7 +157,7 @@ index ba921a7b98..e7bc30946a 100644
      /**
       * User preference (local only) controlling whether the Google Lens integration is active when
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
-index 26f3977e52..2ee2f0fbfb 100644
+index 26f3977e5281..2ee2f0fbfb7f 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/widget/SearchWidgetIntents.kt
 @@ -76,7 +76,8 @@ internal object SearchWidgetIntents {

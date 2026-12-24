@@ -1,7 +1,7 @@
 From cbf373394fd8b284a25c2695feb13f8bd74647d9 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 21:40:31 +0000
-Subject: [PATCH 13/13] Nexa: no Firefox sharedUserId (1.x had none; Android
+Subject: [PATCH 13/14] Nexa: no Firefox sharedUserId (1.x had none; Android
  refuses an update that adds one)
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH 13/13] Nexa: no Firefox sharedUserId (1.x had none; Android
  1 file changed, 3 insertions(+), 11 deletions(-)
 
 diff --git a/mobile/android/fenix/app/src/release/AndroidManifest.xml b/mobile/android/fenix/app/src/release/AndroidManifest.xml
-index 2c5ce502d0..1d1fd531dd 100644
+index 2c5ce502d022..1d1fd531dd44 100644
 --- a/mobile/android/fenix/app/src/release/AndroidManifest.xml
 +++ b/mobile/android/fenix/app/src/release/AndroidManifest.xml
 @@ -4,15 +4,7 @@

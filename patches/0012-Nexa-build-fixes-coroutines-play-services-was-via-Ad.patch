@@ -1,7 +1,7 @@
 From 1feedfaba1475caf2a31f76a4cc3dd9ecfd09872 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 20:12:55 +0000
-Subject: [PATCH 12/13] Nexa build fixes: coroutines play-services (was via
+Subject: [PATCH 12/14] Nexa build fixes: coroutines play-services (was via
  Adjust); passphrase read without getChars
 
 ---
@@ -10,7 +10,7 @@ Subject: [PATCH 12/13] Nexa build fixes: coroutines play-services (was via
  2 files changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index 6ce3b8bb33..6ea353f158 100644
+index 6ce3b8bb33bb..6ea353f158bc 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
 @@ -579,6 +579,7 @@ dependencies {
@@ -22,7 +22,7 @@ index 6ce3b8bb33..6ea353f158 100644
      implementation libs.androidx.annotation
      implementation libs.androidx.appcompat
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
-index fd9753ab4f..b0f13d672a 100644
+index fd9753ab4f08..b0f13d672a91 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
 @@ -144,7 +144,8 @@ class NexaAccountActivity : AppCompatActivity() {

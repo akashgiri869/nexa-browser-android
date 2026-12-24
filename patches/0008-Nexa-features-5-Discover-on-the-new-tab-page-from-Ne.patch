@@ -1,7 +1,7 @@
 From aa8bc7fdd7d479d81cc4fd0ed86f8ed8e70e2462 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:08:07 +0000
-Subject: [PATCH 08/13] Nexa features (5): Discover on the new-tab page from
+Subject: [PATCH 08/14] Nexa features (5): Discover on the new-tab page from
  Nexa, not Pocket/Merino
 
 The home screen's stories section reads search.nexamail.in/api/browser/v1/discover?lang=<language>
@@ -16,7 +16,7 @@ through Mozilla's image CDN; sponsored stories stay off. The new-tab page shows 
  4 files changed, 61 insertions(+), 37 deletions(-)
 
 diff --git a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
-index ab8a20845e..1cf76b3369 100644
+index ab8a20845eb3..1cf76b336974 100644
 --- a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
 +++ b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/api/MerinoContentRecommendationsProvider.kt
 @@ -46,42 +46,63 @@ internal class MerinoContentRecommendationsProvider(
@@ -113,7 +113,7 @@ index ab8a20845e..1cf76b3369 100644
 +    }
  }
 diff --git a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
-index 176203dedf..934979f902 100644
+index 176203dedf51..934979f9027f 100644
 --- a/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
 +++ b/mobile/android/android-components/components/service/pocket/src/main/java/mozilla/components/service/pocket/recommendations/utils/ContentRecommendationsImageUrl.kt
 @@ -19,4 +19,5 @@ internal const val IMAGE_URL =
@@ -124,7 +124,7 @@ index 176203dedf..934979f902 100644
 +// Nexa: story images are loaded from where the story says they are, never through Mozilla's image CDN.
 +internal fun reformatImageUrl(url: String): String = url
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
-index 5a16d18998..17e899df19 100644
+index 5a16d189988d..17e899df1900 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/pocket/ContentRecommendationsFeatureHelper.kt
 @@ -20,8 +20,7 @@ object ContentRecommendationsFeatureHelper {
@@ -140,7 +140,7 @@ index 5a16d18998..17e899df19 100644
 +    fun isContentRecommendationsFeatureEnabled(context: Context): Boolean = true
  }
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
-index e7bc30946a..99a8050d9b 100644
+index e7bc30946a00..99a8050d9bd8 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
 @@ -198,9 +198,12 @@ class Settings(

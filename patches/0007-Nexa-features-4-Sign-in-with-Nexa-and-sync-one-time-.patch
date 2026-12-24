@@ -1,7 +1,7 @@
 From a30bcd788bbf64b62dbcfd1894825372146c8fd4 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 17:06:18 +0000
-Subject: [PATCH 07/13] Nexa features (4): Sign in with Nexa and sync; one-time
+Subject: [PATCH 07/14] Nexa features (4): Sign in with Nexa and sync; one-time
  import from Nexa Browser 1.x
 
 - Sign in with Nexa: OAuth 2.0 + PKCE, public client nexa-browser-android, redirect
@@ -46,7 +46,7 @@ Subject: [PATCH 07/13] Nexa features (4): Sign in with Nexa and sync; one-time
  create mode 100644 mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
 
 diff --git a/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt b/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
-index 89b29bdd01..ef8e95f0f5 100644
+index 89b29bdd011a..ef8e95f0f51a 100644
 --- a/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
 +++ b/mobile/android/android-components/components/browser/storage-sync/src/main/java/mozilla/components/browser/storage/sync/PlacesHistoryStorage.kt
 @@ -77,6 +77,28 @@ open class PlacesHistoryStorage(
@@ -79,7 +79,7 @@ index 89b29bdd01..ef8e95f0f5 100644
          if (!canAddUri(uri)) {
              logger.debug("Not recording observation (canAddUri=false) for: $uri")
 diff --git a/mobile/android/fenix/app/src/main/AndroidManifest.xml b/mobile/android/fenix/app/src/main/AndroidManifest.xml
-index 262e2f16b9..9c023a6223 100644
+index 262e2f16b975..9c023a622371 100644
 --- a/mobile/android/fenix/app/src/main/AndroidManifest.xml
 +++ b/mobile/android/fenix/app/src/main/AndroidManifest.xml
 @@ -699,6 +699,12 @@
@@ -96,7 +96,7 @@ index 262e2f16b9..9c023a6223 100644
              android:theme="@style/Theme.LensCamera"
              android:taskAffinity=""
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
-index 2d0d14893e..66fe239b26 100644
+index 2d0d14893e00..66fe239b2617 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/AppRequestInterceptor.kt
 @@ -53,6 +53,28 @@ class AppRequestInterceptor(
@@ -129,7 +129,7 @@ index 2d0d14893e..66fe239b26 100644
              // Let the original request proceed.
              return null
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
-index 7da500bd7b..9da31d94c9 100644
+index 7da500bd7b92..9da31d94c970 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/HomeActivity.kt
 @@ -858,6 +858,8 @@ open class HomeActivity : LocaleAwareAppCompatActivity(), NavHostActivity, Crash
@@ -143,7 +143,7 @@ index 7da500bd7b..9da31d94c9 100644
          // https://github.com/mozilla-mobile/android-components/issues/7960
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt
 new file mode 100644
-index 0000000000..b4aa9022f1
+index 000000000000..b4aa9022f107
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/FenixSyncData.kt
 @@ -0,0 +1,229 @@
@@ -378,7 +378,7 @@ index 0000000000..b4aa9022f1
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt
 new file mode 100644
-index 0000000000..9fa39590f8
+index 000000000000..9fa39590f8c0
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/KeystoreBox.kt
 @@ -0,0 +1,52 @@
@@ -435,7 +435,7 @@ index 0000000000..9fa39590f8
 +    fun decryptString(s: String?): String? = s?.let { decrypt(it)?.let { b -> String(b) } }
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
-index e040525e9f..b982b15f97 100644
+index e040525e9f30..b982b15f979d 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Nexa.kt
 @@ -9,10 +9,20 @@ import android.content.Context
@@ -462,7 +462,7 @@ index e040525e9f..b982b15f97 100644
  }
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt
 new file mode 100644
-index 0000000000..a29a4519a7
+index 000000000000..a29a4519a78e
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccount.kt
 @@ -0,0 +1,323 @@
@@ -791,7 +791,7 @@ index 0000000000..a29a4519a7
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
 new file mode 100644
-index 0000000000..fd9753ab4f
+index 000000000000..fd9753ab4f08
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaAccountActivity.kt
 @@ -0,0 +1,174 @@
@@ -971,7 +971,7 @@ index 0000000000..fd9753ab4f
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
 new file mode 100644
-index 0000000000..fc5468f90d
+index 000000000000..fc5468f90d2f
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
 @@ -0,0 +1,113 @@
@@ -1090,7 +1090,7 @@ index 0000000000..fc5468f90d
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt
 new file mode 100644
-index 0000000000..9e3e1a6b09
+index 000000000000..9e3e1a6b0900
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaStore.kt
 @@ -0,0 +1,62 @@
@@ -1158,7 +1158,7 @@ index 0000000000..9e3e1a6b09
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt
 new file mode 100644
-index 0000000000..3929e79f30
+index 000000000000..3929e79f30cd
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/PasswordTools.kt
 @@ -0,0 +1,122 @@
@@ -1286,7 +1286,7 @@ index 0000000000..3929e79f30
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt
 new file mode 100644
-index 0000000000..7283b05634
+index 000000000000..7283b05634d8
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/Pkce.kt
 @@ -0,0 +1,19 @@
@@ -1311,7 +1311,7 @@ index 0000000000..7283b05634
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt
 new file mode 100644
-index 0000000000..327c12c738
+index 000000000000..327c12c738a3
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/SyncMerge.kt
 @@ -0,0 +1,119 @@
@@ -1435,7 +1435,7 @@ index 0000000000..327c12c738
 +    }
 +}
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
-index 8e08d2fa86..dd5f577eb4 100644
+index 8e08d2fa860f..dd5f577eb403 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SettingsFragment.kt
 @@ -377,6 +377,12 @@ class SettingsFragment : PreferenceFragmentCompat(), SystemInsetsPaddedFragment
@@ -1452,7 +1452,7 @@ index 8e08d2fa86..dd5f577eb4 100644
                  Note: Only ONE of these preferences is visible at a time. */
                  resources.getString(R.string.pref_key_sign_in) -> {
 diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
-index 291fb9ff86..60aba73fd6 100644
+index 291fb9ff86ff..60aba73fd630 100644
 --- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
 +++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/account/TurnOnSyncFragment.kt
 @@ -109,6 +109,12 @@ class TurnOnSyncFragment : Fragment(), AccountObserver, SystemInsetsPaddedFragme
@@ -1470,7 +1470,7 @@ index 291fb9ff86..60aba73fd6 100644
              pairWithEmailStarted || requireComponents.backgroundServices.accountManager.authenticatedAccount() != null
 diff --git a/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
 new file mode 100644
-index 0000000000..0d2b0ef573
+index 000000000000..0d2b0ef57355
 --- /dev/null
 +++ b/mobile/android/fenix/app/src/main/res/values/nexa_strings.xml
 @@ -0,0 +1,37 @@
@@ -1512,7 +1512,7 @@ index 0000000000..0d2b0ef573
 +    <string name="nexa_import_cookies_note">Websites will ask you to sign in again once: the new browser engine cannot read the old one\'s cookies.</string>
 +</resources>
 diff --git a/mobile/android/fenix/app/src/main/res/xml/preferences.xml b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
-index b18591d19c..2b80ba8f1b 100644
+index b18591d19c3a..2b80ba8f1bac 100644
 --- a/mobile/android/fenix/app/src/main/res/xml/preferences.xml
 +++ b/mobile/android/fenix/app/src/main/res/xml/preferences.xml
 @@ -6,6 +6,13 @@

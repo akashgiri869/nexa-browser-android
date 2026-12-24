@@ -1,7 +1,7 @@
 From cde77d2e0190c057f7b4203b5a766eeeb35468c4 Mon Sep 17 00:00:00 2001
 From: Nexa Search <nexa@localhost>
 Date: Wed, 23 Dec 2026 16:53:05 +0000
-Subject: [PATCH 03/13] Nexa release outputs: always build the universal APK
+Subject: [PATCH 03/14] Nexa release outputs: always build the universal APK
  next to the per-ABI APKs
 
 ---
@@ -9,7 +9,7 @@ Subject: [PATCH 03/13] Nexa release outputs: always build the universal APK
  1 file changed, 2 insertions(+), 3 deletions(-)
 
 diff --git a/mobile/android/fenix/app/build.gradle b/mobile/android/fenix/app/build.gradle
-index fe9668484a..4c96073267 100644
+index fe9668484a79..4c9607326716 100644
 --- a/mobile/android/fenix/app/build.gradle
 +++ b/mobile/android/fenix/app/build.gradle
 @@ -248,9 +248,8 @@ android {
