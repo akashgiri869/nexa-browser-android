@@ -1,0 +1,69 @@
+From ac4506c513a3c48495869d1d353ff5ca7f637aa2 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 03:26:03 +0000
+Subject: [PATCH] Nexa home: no Wikipedia default shortcut
+
+---
+ .../src/main/res/raw/default_shortcuts.json   | 47 -------------------
+ 1 file changed, 47 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/res/raw/default_shortcuts.json b/mobile/android/fenix/app/src/main/res/raw/default_shortcuts.json
+index cacb3306c12c..6edc9e38ca8d 100644
+--- a/mobile/android/fenix/app/src/main/res/raw/default_shortcuts.json
++++ b/mobile/android/fenix/app/src/main/res/raw/default_shortcuts.json
+@@ -1,52 +1,5 @@
+ {
+   "data": [
+-    {
+-      "url": "https://www.wikipedia.org/",
+-      "order": 0,
+-      "title": "Wikipedia",
+-      "schema": 1,
+-      "exclude_locales": [],
+-      "exclude_regions": [
+-        "CN",
+-        "JP"
+-      ],
+-      "include_locales": [],
+-      "include_regions": [],
+-      "exclude_experiments": [
+-        "regional-default-shortcuts"
+-      ],
+-      "include_experiments": [],
+-      "id": "",
+-      "last_modified": 1
+-    },
+-    {
+-      "url": "https://www.wikipedia.org/",
+-      "order": 1,
+-      "title": "Wikipedia",
+-      "schema": 1,
+-      "exclude_locales": [],
+-      "exclude_regions": [
+-        "CN",
+-        "JP",
+-        "DE",
+-        "US",
+-        "IN",
+-        "FR",
+-        "BR",
+-        "GB",
+-        "PL",
+-        "IT",
+-        "ES"
+-      ],
+-      "include_locales": [],
+-      "include_regions": [],
+-      "exclude_experiments": [],
+-      "include_experiments": [
+-        "regional-default-shortcuts"
+-      ],
+-      "id": "",
+-      "last_modified": 1
+-    },
+     {
+       "url": "https://www.tagesschau.de/",
+       "order": 2,
+-- 
+2.43.0
+
