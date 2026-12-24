@@ -1,0 +1,70 @@
+From 09ea88ecb88e026b45c572dca06c865f1fb4369d Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 04:45:56 +0000
+Subject: [PATCH 24/25] Nexa home: the Nexa Search shortcut is pinned once in
+ every region (no region lookup needed), also on upgrades
+
+---
+ .../home/topsites/DefaultPinnedSitesBinding.kt     | 14 +++++++++++++-
+ .../main/java/org/mozilla/fenix/utils/Settings.kt  |  6 ++++++
+ 2 files changed, 19 insertions(+), 1 deletion(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/DefaultPinnedSitesBinding.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/DefaultPinnedSitesBinding.kt
+index 8fb8e45cb962..96adfe7cb1a3 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/DefaultPinnedSitesBinding.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/home/topsites/DefaultPinnedSitesBinding.kt
+@@ -29,6 +29,8 @@ import org.mozilla.fenix.utils.Settings
+  * The default top sites that were previously seeded as default pinned sites into the pinned sites storage. Only these
+  * could have been removed by the user, so only these are migrated to the homescreen blocklist.
+  */
++private const val NEXA_SEARCH_URL = "https://search.nexamail.in/"
++
+ private val LEGACY_DEFAULT_PINNED_SITE_URLS =
+     setOf(
+         "https://www.wikipedia.org/",
+@@ -73,6 +75,15 @@ class DefaultPinnedSitesBinding(
+ ) : AbstractBinding<BrowserState>(browserStore, mainDispatcher = mainDispatcher) {
+ 
+     override suspend fun onState(flow: Flow<BrowserState>) {
++        // Nexa: the Nexa Search shortcut is pinned once for everyone, in every region and on upgrades too. The
++        // region below comes from a location lookup this browser does not use, so it often stays unknown.
++        if (!settings.nexaSearchShortcutAdded) {
++            val pinned = withContext(ioDispatcher) { pinnedSitesStorage.getPinnedSites() }
++            if (pinned.none { it.url.startsWith(NEXA_SEARCH_URL) }) {
++                topSitesStorage.addTopSites(topSites = listOf("Nexa Search" to NEXA_SEARCH_URL), isDefault = true)
++            }
++            settings.nexaSearchShortcutAdded = true
++        }
+         if (settings.defaultPinnedTopSitesAdded && settings.removedDefaultPinnedTopSitesMigrated) return
+ 
+         flow
+@@ -92,7 +103,8 @@ class DefaultPinnedSitesBinding(
+     }
+ 
+     private suspend fun addDefaultPinnedSites(region: String) {
+-        val defaultPinnedSites = getPinnedSites(region = region)
++        val alreadyPinned = withContext(ioDispatcher) { pinnedSitesStorage.getPinnedSites().map { it.url }.toSet() }
++        val defaultPinnedSites = getPinnedSites(region = region).filter { it.url !in alreadyPinned }
+ 
+         if (defaultPinnedSites.isNotEmpty()) {
+             topSitesStorage.addTopSites(
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+index ad61a52db20c..2973241c9960 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/utils/Settings.kt
+@@ -2542,6 +2542,12 @@ class Settings(
+ 
+     /** Indicates if the marketing onboarding card should be shown to the user. */
+     // Nexa: fixed value (privacy), not a user preference.
++    /** Nexa: the Nexa Search shortcut has been pinned once (the person may remove it; it is not added again). */
++    var nexaSearchShortcutAdded by booleanPreference("nexa_search_shortcut_added", default = false)
++
++    /** Nexa: the one-time "Imported X bookmarks, Y passwords" message has been shown. */
++    var nexaImportMessageShown by booleanPreference("nexa_import_message_shown", default = false)
++
+     var shouldShowMarketingOnboarding: Boolean
+         get() = false
+         set(_) {}
+-- 
+2.43.0
+

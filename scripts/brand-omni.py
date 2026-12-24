@@ -10,7 +10,8 @@ source tree. The about: and error pages Gecko shows take the product name from t
 - localization/<locale>/toolkit/branding/brandings.ftl: names of browser features ("Firefox View",
   "Firefox Translations", ...) -> "Nexa ...", Pocket -> Discover. Mozilla's own services (Mozilla VPN,
   Monitor, Relay, Thunderbird, ...) keep their names: they are Mozilla's products, not ours;
-- chrome/geckoview/content/branding/{about,favicon32,favicon64}.png -> the Nexa mark.
+- chrome/geckoview/content/branding/{about,favicon32,favicon64}.png -> the Nexa mark;
+- defaults/pref/nexa-prefs.js: sign-in compatibility prefs (see NEXA_PREFS).
 The user agent is not changed: sites need its "Firefox/<version>" token. Idempotent.
 The APK must be signed afterwards (zipalign + apksigner, v2/v3); its old signature is no longer valid.
 """
@@ -89,7 +90,21 @@ def new_content(name, data):
     if name.endswith('/content/branding/favicon32.png'): return ICONS[32]
     if name.endswith('/content/branding/favicon64.png'): return ICONS[64]
     if name.endswith('/content/branding/about.png'): return ICONS['about']
+    if name == NEXA_PREFS_PATH: return NEXA_PREFS.encode()
     return None
+
+
+# Nexa default prefs, read by Gecko after greprefs.js (like pdf.js's defaults/pref file).
+# Sign-in compatibility under Total Cookie Protection, the way desktop Firefox handles OAuth pop-ups:
+# - window_open heuristic: when a page opens a pop-up after a tap (signInWithPopup, "Continue with Google"),
+#   that pop-up's site gets storage access in the page's iframes, so the sign-in result reaches the page.
+# - Firebase Auth's own handler domain (<project>.firebaseapp.com) is exempt from storage partitioning as a
+#   third party: its iframe and its pop-up/redirect page must share storage, or sign-in never finishes.
+# Protection stays on for everything else.
+NEXA_PREFS = (LICENCE.replace('# ', '// ').replace('#', '//') +
+    'pref("privacy.restrict3rdpartystorage.heuristic.window_open", true);\n'
+    'pref("privacy.restrict3rdpartystorage.skip_list", "*,https://*.firebaseapp.com");\n')
+NEXA_PREFS_PATH = 'defaults/pref/nexa-prefs.js'
 
 
 def rebrand_omni(raw):
@@ -102,6 +117,11 @@ def rebrand_omni(raw):
             zi = zipfile.ZipInfo(info.filename, info.date_time)
             zi.compress_type, zi.external_attr = info.compress_type, info.external_attr
             dst.writestr(zi, data)
+        if NEXA_PREFS_PATH in src.namelist():
+            pass
+        else:
+            zi = zipfile.ZipInfo(NEXA_PREFS_PATH, (2010, 1, 1, 0, 0, 0)); zi.compress_type = zipfile.ZIP_DEFLATED
+            dst.writestr(zi, NEXA_PREFS.encode()); n += 1
     return out.getvalue(), n
 
 
