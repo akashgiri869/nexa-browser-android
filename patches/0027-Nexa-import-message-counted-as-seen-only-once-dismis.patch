@@ -1,0 +1,63 @@
+From 551d7002d156acdb930d6b1a6115c7e6105b855f Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 05:39:36 +0000
+Subject: [PATCH] Nexa import message: counted as seen only once dismissed (a
+ system dialog on top must not swallow it)
+
+---
+ .../java/org/mozilla/fenix/nexa/NexaImport.kt | 21 +++++++++++++++----
+ 1 file changed, 17 insertions(+), 4 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+index af23af6b306e..6a5c1cb66257 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+@@ -104,6 +104,8 @@ object NexaImport {
+         return n + tabs.size to tabs
+     }
+ 
++    @Volatile private var messageOpen = false
++
+     private const val BOOKMARKS_KEY = "nexa2_import_bookmarks"
+     private const val PASSWORDS_KEY = "nexa2_import_passwords"
+ 
+@@ -130,14 +132,20 @@ object NexaImport {
+         val app = activity.applicationContext
+         val settings = app.components.settings
+         val store = NexaStore(app)
+-        if (settings.nexaImportMessageShown || !store.flag(DONE_KEY)) return
+-        settings.nexaImportMessageShown = true
++        if (settings.nexaImportMessageShown || messageOpen || !store.flag(DONE_KEY)) return
++        messageOpen = true
+         worker.execute {
+             val b = store.string(BOOKMARKS_KEY)?.toIntOrNull() ?: countBookmarks(store)
+             val p = store.string(PASSWORDS_KEY)?.toIntOrNull() ?: countPasswords(app)
+-            if (b + p == 0) return@execute
++            if (b + p == 0) {
++                settings.nexaImportMessageShown = true
++                return@execute
++            }
+             Handler(Looper.getMainLooper()).post {
+-                if (activity.isFinishing || activity.isDestroyed) return@post
++                if (activity.isFinishing || activity.isDestroyed) {
++                    messageOpen = false
++                    return@post
++                }
+                 androidx.appcompat.app.AlertDialog.Builder(activity)
+                     .setTitle(app.getString(R.string.nexa_imported_title))
+                     .setMessage(
+@@ -147,6 +155,11 @@ object NexaImport {
+                             app.getString(R.string.nexa_import_cookies_note),
+                     )
+                     .setPositiveButton(android.R.string.ok, null)
++                    // counted as seen only once dismissed: a system dialog or onboarding on top must not swallow it
++                    .setOnDismissListener {
++                        settings.nexaImportMessageShown = true
++                        messageOpen = false
++                    }
+                     .show()
+             }
+         }
+-- 
+2.43.0
+
