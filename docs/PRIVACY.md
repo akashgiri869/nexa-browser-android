@@ -32,7 +32,7 @@ Nexa services (search.nexamail.in, releases.nexamail.in):
   with the prefix only (never the address). See SAFE-BROWSING.md.
 - Discover stories (language only), Nexa Lens (the image, when you use Lens).
 - Sign in with Nexa and sync (only when signed in); passwords are end-to-end encrypted with your passphrase.
-- Update check: latest.json every 12 hours.
+- Update check: releases.nexamail.in/nexa-browser/android/channel/v2.json every 12 hours (2.0.0 read latest.json).
 - Shortcut icons and Continue-card pictures for pages not loaded in this browser yet (for example tabs
   brought over from 1.x): the browser asks that site itself for its /favicon.ico and its page preview image.
 

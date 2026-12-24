@@ -74,7 +74,7 @@ crash reporter is removed, so crashes stay on the phone. See [PRIVACY.md](PRIVAC
 
 ## Updates
 
-The browser checks [releases.nexamail.in](https://releases.nexamail.in/nexa-browser/android/latest.json)
+The browser checks [releases.nexamail.in](https://releases.nexamail.in/nexa-browser/android/channel/v2.json)
 every 12 hours and tells you when a new version is ready to download.
 
 ## Your rights and the licence

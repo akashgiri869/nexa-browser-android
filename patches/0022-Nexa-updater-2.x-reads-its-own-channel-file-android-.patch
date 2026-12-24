@@ -1,0 +1,35 @@
+From 5cd1e1928cb63e95d610a0791ca02cbb1ad66869 Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:49:59 +0000
+Subject: [PATCH] Nexa updater: 2.x reads its own channel file
+ (android/channel/v2.json), not 1.x's latest.json
+
+---
+ .../app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
+index 3f6785603f85..6e1a38eefdc5 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaUpdater.kt
+@@ -18,13 +18,15 @@ import java.net.HttpURLConnection
+ import java.net.URL
+ 
+ /**
+- * Updates outside an app store: reads releases.nexamail.in/nexa-browser/android/latest.json every 12 hours.
++ * Updates outside an app store: reads releases.nexamail.in/nexa-browser/android/channel/v2.json every 12 hours.
+  * Nexa Browser 1.x reads its top-level downloadUrl (the universal APK); 2.x reads "abis" and takes the APK
+  * built for this phone's processor (arm64-v8a, armeabi-v7a or x86_64). Only https links on
+  * releases.nexamail.in are accepted; Android itself checks that the new APK has the same signing key.
+  */
+ object NexaUpdater {
+-    const val MANIFEST_URL = "https://releases.nexamail.in/nexa-browser/android/latest.json"
++    // 2.x has its own channel file, so 1.x phones (which read latest.json) and 2.x phones are offered
++    // updates separately; each is changed only after the owner approves a release.
++    const val MANIFEST_URL = "https://releases.nexamail.in/nexa-browser/android/channel/v2.json"
+     private const val CHECK_EVERY_MS = 12 * 60 * 60 * 1000L
+     private const val TIMEOUT_MS = 8000
+     private const val MAX_BYTES = 64_000
+-- 
+2.43.0
+
