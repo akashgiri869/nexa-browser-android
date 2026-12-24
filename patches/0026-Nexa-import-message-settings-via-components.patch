@@ -1,0 +1,33 @@
+From 3b14ff34626f4080a1ea8b104472afdd19fcdd8b Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 04:53:19 +0000
+Subject: [PATCH] Nexa import message: settings via components
+
+---
+ .../app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt     | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+index 0c7ef75051c1..af23af6b306e 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaImport.kt
+@@ -13,7 +13,6 @@ import org.json.JSONArray
+ import org.json.JSONObject
+ import org.mozilla.fenix.R
+ import org.mozilla.fenix.ext.components
+-import org.mozilla.fenix.ext.settings
+ import java.io.File
+ import java.util.concurrent.Executors
+ 
+@@ -129,7 +128,7 @@ object NexaImport {
+      */
+     fun maybeShowImportedMessage(activity: android.app.Activity) {
+         val app = activity.applicationContext
+-        val settings = app.settings()
++        val settings = app.components.settings
+         val store = NexaStore(app)
+         if (settings.nexaImportMessageShown || !store.flag(DONE_KEY)) return
+         settings.nexaImportMessageShown = true
+-- 
+2.43.0
+
