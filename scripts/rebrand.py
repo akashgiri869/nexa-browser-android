@@ -117,4 +117,15 @@ for p in glob.glob(f'{fenix}/src/main/res/values*/strings.xml'):
     s2 = re.sub(r'(<string name="about_content"[^>]*>)[^<]*(</string>)',
                 r'\1%1$s is made by NexaSoft from open-source code under the Mozilla Public License 2.0. Source code: github.com/akashgiri869/nexa-browser-android\2', s)
     if s2 != s: open(p, 'w', encoding='utf-8').write(s2); changed['files'] += 1
+# Onboarding background: Mozilla's pink/purple wave becomes Nexa's blues (light) and navy (night)
+ONBOARDING = {
+    'drawable': {'EEAEFC': 'BFDBFE', 'F5D4F5': 'DBEAFE', 'FAECF1': 'EFF6FF', 'FCEEDE': 'F1F5F9', 'FCF5F0': 'F8FAFC'},
+    'drawable-night': {'210340': '0B0F1A', '29074C': '0F172A', '3E126D': '1E3A8A', '541D8F': '1D4ED8'},
+}
+for d, cmap in ONBOARDING.items():
+    p = f'{fenix}/src/main/res/{d}/nova_onboarding_background.xml'
+    if not os.path.exists(p): continue
+    s = open(p, encoding='utf-8').read()
+    s2 = re.sub(r'#(FF)?([0-9A-Fa-f]{6})\b', lambda m: '#' + (m.group(1) or '') + cmap.get(m.group(2).upper(), m.group(2)), s)
+    if s2 != s: open(p, 'w', encoding='utf-8').write(s2); changed['files'] += 1
 print('rebrand:', changed)
