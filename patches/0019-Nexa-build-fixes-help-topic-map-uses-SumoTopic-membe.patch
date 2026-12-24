@@ -1,0 +1,51 @@
+From 1d04ac337b15b0f3714c19c61a4b507f5371f14e Mon Sep 17 00:00:00 2001
+From: Nexa Search <nexa@localhost>
+Date: Thu, 24 Dec 2026 02:20:23 +0000
+Subject: [PATCH] Nexa build fixes: help-topic map uses SumoTopic members only;
+ catch parameter named
+
+---
+ .../main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt    | 2 +-
+ .../main/java/org/mozilla/fenix/settings/SupportUtils.kt    | 6 ++----
+ 2 files changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
+index d8ae5833481b..c01800e6fce6 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/nexa/NexaPreviewImage.kt
+@@ -38,7 +38,7 @@ object NexaPreviewImage {
+         cache[pageUrl]?.let { return@withContext it.ifEmpty { null } }
+         val found = try {
+             fetch(pageUrl)
+-        } catch (_: Exception) {
++        } catch (e: Exception) {
+             null
+         }
+         cache[pageUrl] = found ?: ""
+diff --git a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
+index 7750c1e448d3..288c16a6de3b 100644
+--- a/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
++++ b/mobile/android/fenix/app/src/main/java/org/mozilla/fenix/settings/SupportUtils.kt
+@@ -27,7 +27,7 @@ object SupportUtils {
+     const val GOOGLE_XX_URL = "https://www.google.com/webhp?client=firefox-b-m&channel=ts"
+     // Nexa: release notes, help and privacy are NexaSoft pages (Mozilla's pages describe Firefox).
+     const val WHATS_NEW_URL = "https://browser.nexamail.in/apps/"
+-    private const val NEXA_DOCS = "https://github.com/akashgiri869/nexa-browser-android/blob/main/docs"
++    const val NEXA_DOCS = "https://github.com/akashgiri869/nexa-browser-android/blob/main/docs"
+     const val NEXA_HELP_URL = "$NEXA_DOCS/HELP.md"
+     const val FXACCOUNT_SUMO_URL = "$NEXA_HELP_URL#sign-in-with-nexa-and-sync"
+     const val ANDROID_SUPPORT_SUMO_URL = NEXA_HELP_URL
+@@ -126,9 +126,7 @@ object SupportUtils {
+             SumoTopic.CRASH_REPORTS, SumoTopic.REQUESTED_CRASH_MINIDUMP, SumoTopic.TECHNICAL_AND_INTERACTION_DATA,
+             SumoTopic.USAGE_PING_SETTINGS, SumoTopic.MARKETING_DATA, SumoTopic.OPT_OUT_STUDIES,
+             SumoTopic.REMOTE_IMPROVEMENTS -> "data-collection-and-crash-reports"
+-            SumoTopic.YOUR_RIGHTS, SumoTopic.TERMS_OF_USE, SumoTopic.TERMS_OF_SERVICE,
+-            SumoTopic.MANIFESTO -> "your-rights-and-the-licence"
+-            SumoTopic.PRIVACY_NOTICE, SumoTopic.PRIVACY_NOTICE_UPDATE, SumoTopic.PRIVACY_NOTICE_NEXT,
++            SumoTopic.YOUR_RIGHTS, SumoTopic.TERMS_OF_USE -> "your-rights-and-the-licence"
+             SumoTopic.SPONSOR_PRIVACY -> return "$NEXA_DOCS/PRIVACY.md"
+             else -> null
+         }
+-- 
+2.43.0
+
