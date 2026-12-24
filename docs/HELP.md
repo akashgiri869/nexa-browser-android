@@ -36,6 +36,17 @@ The browser warns before it opens a known dangerous site. It downloads a list of
 Nexa Search. When a site's prefix matches, it sends only that prefix (never the address) to check. See
 [SAFE-BROWSING.md](SAFE-BROWSING.md).
 
+### Signing in with Google or Firebase
+
+Total Cookie Protection gives each site's embedded parts their own storage. Some sign-in flows need a
+small exception, as in desktop Firefox, so that the sign-in pop-up can hand its result back to the page:
+- when a page opens a sign-in pop-up after you tap a button, that pop-up's site may use its own storage
+  inside the page;
+- Firebase sign-in pages (`<project>.firebaseapp.com`) keep their usual storage when they are embedded,
+  because Firebase's helper frame and sign-in page must share it.
+
+Protection stays on for everything else.
+
 ## HTTPS-Only mode
 
 When HTTPS-Only mode is on, the browser always uses an encrypted connection and asks before it opens a

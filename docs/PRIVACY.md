@@ -25,6 +25,10 @@ Kept, because they protect the person (Mozilla servers, no personal data sent):
   revocation, the add-on blocklist, tracking-protection lists, and Firefox's built-in search configuration.
 - **Add-ons** (addons.mozilla.org): only when the person opens the add-ons screen or installs one.
 
+Sign-in compatibility (2.0.2): Total Cookie Protection stays on. Two narrow exceptions, as in desktop
+Firefox, let sign-in pop-ups finish: a pop-up opened after a tap gets storage access in the page that
+opened it, and Firebase's sign-in domain (*.firebaseapp.com) is not partitioned (scripts/brand-omni.py).
+
 Nexa services (search.nexamail.in, releases.nexamail.in):
 
 - Search and suggestions (what you type into the address bar, when suggestions are on).
